@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 
 const PRIMARY = '#D36B34';
@@ -31,23 +31,42 @@ export default function CapaianRangkaianForm({ userInfo, onBack, onSubmit }: Pro
     keteranganAduan: '',
   });
 
-  const handleSubmit = (data: any) => {
-    // 1. Hantar data ke server / API
-    console.log('Data dihantar:', data);
+  const handleSubmit = () => {
+    // Validate required fields
+    if (!formData.unit || !formData.kategoriPengguna || !formData.ringkasanAduan || !formData.keteranganAduan) {
+      Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
+      return;
+    }
+
+    const completeData = { ...userInfo, ...formData };
   
-    // 2. Reset form kalau perlu
-    setFormData({
-        unit: '',
-        lokasiKerosakan: '',
-        kategoriPengguna: '',
-        ringkasanAduan: '',
-        keteranganAduan: '',
-      });
+    // Generate ticket number (timestamp-based)
+    const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
     
-  
-    // 3. Kembali ke home screen
-    router.replace('/home'); // gunakan replace supaya user tak boleh tekan back ke form
-  };  
+    console.log('Data dihantar:', completeData);
+    console.log('Ticket Number:', ticketNumber);
+    
+    // Show success with ticket number
+    Alert.alert(
+      'Berjaya! 🎉',
+      `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+      [
+        {
+          text: 'Semak Aduan',
+          onPress: () => {
+            router.push({
+              pathname: '/semak-aduan',
+              params: { ticketNumber }
+            });
+          },
+        },
+        {
+          text: 'OK',
+          onPress: () => router.replace('/home'),
+        },
+      ]
+    );
+  };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
   const [showKategoriDropdown, setShowKategoriDropdown] = useState(false);
@@ -179,7 +198,7 @@ export default function CapaianRangkaianForm({ userInfo, onBack, onSubmit }: Pro
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => handleSubmit({ ...userInfo, ...formData })}
+            onPress={handleSubmit}
             >
             <Text style={styles.primaryButtonText}>Hantar Aduan</Text>
             </TouchableOpacity>

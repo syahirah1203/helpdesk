@@ -53,91 +53,91 @@ export default function USTMHelpdeskScreen() {
   };
 
   const handleTeruskan = () => {
-    // Pastikan semua field wajib diisi
-    if (
-      !formData.nama ||
-      !formData.emel ||
-      !formData.noTelefon ||
-      !formData.jenisAduan
-    ) {
-      return;
-    }
-  
-    switch (formData.jenisAduan) {
-      case 'Capaian Rangkaian':
-        router.push('/forms/capaian-rangkaian');
-        break;
-  
-      case 'CIDOS':
-        router.push('/forms/cidos');
-        break;
-  
-      case 'Daftar Servis WIFI':
-        router.push('/forms/daftar-wifi');
-        break;
-  
-      case 'E-mel MyGovUC':
-        router.push('/forms/emel-mygovuc');
-        break;
-  
-      case 'Google Workspace For Education':
-        router.push('/forms/google-workspace');
-        break;
-  
-      case 'Instalasi Perisian':
-        router.push('/forms/instalasi');
-        break;
-  
-      case 'Kehilangan Peralatan ICT':
-        router.push('/forms/hilang-peralatan');
-        break;
-  
-      case 'Kerosakkan Peralatan ICT':
-        router.push('/forms/rosak-peralatan');
-        break;
-  
-      case 'Laman Web POLIMAS':
-        router.push('/forms/web-polimas');
-        break;
-  
-      case 'Microsoft Office 365/Teams':
-        router.push('/forms/msoffice-teams');
-        break;
-  
-      case 'MyMohes':
-        router.push('/forms/mymohes');
-        break;
-  
-      case 'Permohonan Username Staf Baru':
-        router.push('/forms/permohonan-username');
-        break;
-  
-      case 'Pinjaman Peralatan ICT':
-        router.push('/forms/pinjaman-peralatan');
-        break;
-  
-      case 'Sistem eBooking':
-        router.push('/forms/sistem-ebooking');
-        break;
-  
-      case 'Sistem eKehadiran':
-        router.push('/forms/sistem-ekehadiran');
-        break;
-  
-      case 'Sistem Pengurusan Aset':
-        router.push('/forms/pengurusan-aset');
-        break;
-  
-      case 'Sistem SPMP':
-        router.push('/forms/sistem-spmp');
-        break;
-  
-      case 'Lain-lain Aduan':
-      default:
-        router.push('/forms/lain-lain-aduan');
-        break;
-    }
-  };
+  // Pastikan semua field wajib diisi
+  if (
+    !formData.nama ||
+    !formData.emel ||
+    !formData.noTelefon ||
+    !formData.jenisAduan
+  ) {
+    return;
+  }
+
+  switch (formData.jenisAduan) {
+    case 'capaian-rangkaian':
+      router.push('/forms/capaian-rangkaian');
+      break;
+
+    case 'cidos':
+      router.push('/forms/cidos');
+      break;
+
+    case 'daftar-wifi':
+      router.push('/forms/daftar-wifi');
+      break;
+
+    case 'emel-mygovuc':
+      router.push('/forms/emel-mygovuc');
+      break;
+
+    case 'google-workspace':
+      router.push('/forms/google-workspace');
+      break;
+
+    case 'instalasi':
+      router.push('/forms/instalasi');
+      break;
+
+    case 'hilang-peralatan':
+      router.push('/forms/hilang-peralatan');
+      break;
+
+    case 'rosak-peralatan':
+      router.push('/forms/rosak-peralatan');
+      break;
+
+    case 'web-polimas':
+      router.push('/forms/web-polimas');
+      break;
+
+    case 'msoffice-teams':
+      router.push('/forms/msoffice-teams');
+      break;
+
+    case 'mymohes':
+      router.push('/forms/mymohes');
+      break;
+
+    case 'permohonan-username':
+      router.push('/forms/permohonan-username');
+      break;
+
+    case 'pinjaman-peralatan':
+      router.push('/forms/pinjaman-peralatan');
+      break;
+
+    case 'sistem-ebooking':
+      router.push('/forms/sistem-ebooking');
+      break;
+
+    case 'sistem-ekehadiran':
+      router.push('/forms/sistem-ekehadiran');
+      break;
+
+    case 'pengurusan-aset':
+      router.push('/forms/pengurusan-aset');
+      break;
+
+    case 'sistem-spmp':
+      router.push('/forms/sistem-spmp');
+      break;
+
+    case 'lain-lain':
+    default:
+      router.push('/forms/lain-lain-aduan');
+      break;
+  }
+};
   
 
   if (currentPage === 'form') {
