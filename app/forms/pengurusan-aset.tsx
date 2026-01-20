@@ -61,7 +61,7 @@ export default function PengurusanAsetForm({ userInfo, onBack, onSubmit }: Props
         <View style={styles.card}>
           <View style={styles.center}>
             <View style={styles.iconCircle}>
-              <Ionicons name="folder-outline" size={32} color={PRIMARY} />
+              <Ionicons name="briefcase-outline" size={32} color={PRIMARY} />
             </View>
             <Text style={styles.title}>Maklumat Aduan/Permohonan</Text>
             <Text style={styles.subtitle}>

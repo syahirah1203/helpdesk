@@ -61,7 +61,7 @@ export default function SistemEbookingForm({ userInfo, onBack, onSubmit }: Props
         <View style={styles.card}>
           <View style={styles.center}>
             <View style={styles.iconCircle}>
-              <Ionicons name="calendar-outline" size={32} color={PRIMARY} />
+              <Ionicons name="bookmark-outline" size={32} color={PRIMARY} />
             </View>
             <Text style={styles.title}>Maklumat Aduan/Permohonan</Text>
             <Text style={styles.subtitle}>

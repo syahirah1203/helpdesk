@@ -69,7 +69,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
         <View style={styles.card}>
           <View style={styles.center}>
             <View style={styles.iconCircle}>
-              <Ionicons name="school-outline" size={32} color={PRIMARY} />
+              <Ionicons name="ribbon-outline" size={32} color={PRIMARY} />
             </View>
             <Text style={styles.title}>Maklumat SPMP Pelajar</Text>
           </View>
