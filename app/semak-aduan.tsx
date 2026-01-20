@@ -5,8 +5,10 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const PRIMARY = '#D36B34';
+const MUTED = '#6B7280';
 const BACKGROUND = '#F8F9FA';
 const TEXT_COLOR = '#1F2937';
 
@@ -64,21 +66,24 @@ export default function SemakAduanScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Smooth Header */}
-      <View style={styles.header}>
+      <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
         <TouchableOpacity
-          onPress={() => router.back()}
           style={styles.backButton}
-          activeOpacity={0.8}
+          onPress={() => router.back()}
         >
-          <Ionicons name="chevron-back" size={24} color={TEXT_COLOR} />
+          <Ionicons name="arrow-back" size={20} color="#fff" />
         </TouchableOpacity>
-        <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Semak Status Aduan</Text>
-          <Text style={styles.headerSubtitle}>
-            Masukkan e-mel dan nombor aduan untuk melihat kemaskini.
-          </Text>
-        </View>
-        <View style={styles.headerRightSpacer} />
+
+        <Text style={styles.headerTitle}>Semak Status Aduan</Text>
+
+        <View style={{ width: 40 }} />
+      </LinearGradient>
+
+      {/* Subtitle (outside header) */}
+      <View style={styles.subtitleContainer}>
+        <Text style={styles.pageSubtitle}>
+          Masukkan e-mel dan nombor tiket untuk melihat kemaskini terkini.
+        </Text>
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
@@ -136,54 +141,54 @@ const styles = StyleSheet.create({
     backgroundColor: BACKGROUND,
   },
   header: {
+    paddingHorizontal: 24,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E5E7EB',
+    justifyContent: 'space-between',
   },
   backButton: {
-    marginRight: 12,
-  },
-  headerTextContainer: {
-    flex: 1,
+    width: 40,
+    height: 40,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 22,
+    color: '#fff',
+    fontSize: 20,
     fontWeight: '700',
-    color: TEXT_COLOR,
   },
   headerSubtitle: {
     marginTop: 2,
     fontSize: 13,
-    color: '#6B7280',
+    color: '#FDECDC',
   },
-  headerRightSpacer: {
-    width: 36,
+  subtitleContainer: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+  },
+  pageSubtitle: {
+    fontSize: 14,
+    color: MUTED,
   },
   content: {
     flex: 1,
   },
   contentContainer: {
     paddingHorizontal: 20,
-    paddingVertical: 20,
   },
   formCard: {
+    backgroundColor: '#fff',
     borderRadius: 24,
-    backgroundColor: '#FFFFFF',
     paddingHorizontal: 18,
     paddingVertical: 18,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 12,
-    elevation: 4,
+    marginHorizontal: 0,
+    marginTop: 10,
   },
   fieldContainer: {
-    marginBottom: 24,
+    marginBottom: 20,
   },
   label: {
     fontSize: 16,

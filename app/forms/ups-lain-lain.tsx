@@ -45,14 +45,31 @@ export default function UPSLainLainForm({ userInfo, onBack, onSubmit }: Props) {
     }
 
     const completeData = { ...userInfo, ...formData };
+    const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+  
     console.log('Data dihantar:', completeData);
+    console.log('Ticket Number:', ticketNumber);
     
     Alert.alert(
-      'Berjaya',
-      'Aduan anda telah dihantar',
-      [{ text: 'OK', onPress: () => router.replace('/home') }]
-    );
-  };
+        'Berjaya! 🎉',
+        `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+        [
+          {
+            text: 'Semak Aduan',
+            onPress: () => {
+              router.push({
+                pathname: '/semak-aduan-ups',
+                params: { ticketNumber }
+              });
+            },
+          },
+          {
+            text: 'OK',
+            onPress: () => router.replace('/home'),
+          },
+        ]
+      );
+    };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
   const [showKategoriDropdown, setShowKategoriDropdown] = useState(false);
