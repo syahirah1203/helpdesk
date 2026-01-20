@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Button,
   Card,
@@ -197,7 +198,7 @@ export default function SoalSelidikApp() {
 
   if (currentPage === "menu") {
     return (
-        <View style={styles.container}>
+        <SafeAreaView style={styles.container}>
           <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
             <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
               <Ionicons name="arrow-back" size={20} color="#fff" />
@@ -279,7 +280,7 @@ export default function SoalSelidikApp() {
             </Card.Content>
           </Card>
         </ScrollView>
-      </View>
+      </SafeAreaView>
     );
   }  
 
@@ -1044,7 +1045,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8F9FA',
   },
   header: {
-    paddingTop: 16,
     paddingHorizontal: 24,
     paddingVertical: 16,
     flexDirection: 'row',

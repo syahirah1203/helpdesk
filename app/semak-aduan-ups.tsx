@@ -1,22 +1,29 @@
-import { Ionicons } from '@expo/vector-icons';
-import axios from 'axios';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
-const PRIMARY = '#2563EB';
+const PRIMARY = '#D36B34';
 const BACKGROUND = '#F8F9FA';
 const TEXT_COLOR = '#1F2937';
 
-export default function SemakAduanUPSScreen() {
+export default function SemakAduanScreen() {
+  const params = useLocalSearchParams();
   const [email, setEmail] = useState('');
-  const [nomborAduan, setNomborAduan] = useState('');
+  const [nomborTiket, setNomborTiket] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Auto-fill if coming from submission
+  useEffect(() => {
+    if (params.ticketNumber) {
+      setNomborTiket(params.ticketNumber as string);
+    }
+  }, [params]);
+
   const handleCheck = async () => {
-    if (!email || !nomborAduan) {
+    if (!email || !nomborTiket) {
       Alert.alert('Ralat', 'Sila isi semua medan yang diperlukan');
       return;
     }
@@ -29,36 +36,59 @@ export default function SemakAduanUPSScreen() {
     }
 
     setLoading(true);
-    try {
-      // Replace with actual API endpoint for UPS
-      const response = await axios.get(
-        `https://helpdesk.polimas.edu.my/api/ups/complaints/${nomborAduan}`,
-        {
-          params: { email },
-        }
-      );
+    
+    // Simulate API call (replace with actual API)
+    setTimeout(() => {
+      setLoading(false);
+      
+      // Mock complaint data
+      const mockComplaint = {
+        ticketNumber: nomborTiket,
+        category: 'Kerosakan Elektrikal',
+        status: 'Dalam Proses',
+        description: 'Kerosakan lampu di Makmal 3',
+        dateSubmitted: '02 Jan 2026',
+        lastUpdate: '03 Jan 2026',
+        estimatedCompletion: '05 Jan 2026',
+      };
 
-      // Navigate to complaint details screen or show in modal
-      Alert.alert('Berjaya', 'Maklumat aduan ditemui', [
-        {
-          text: 'Lihat',
-          onPress: () => {
-            // Navigate to complaint details
-            console.log('UPS Complaint data:', response.data);
-          },
-        },
-        { text: 'Tutup' },
-      ]);
+      // Show complaint details
+      Alert.alert(
+        'Maklumat Aduan',
+        `Nombor Tiket: ${mockComplaint.ticketNumber}\n\n` +
+        `Kategori: ${mockComplaint.category}\n` +
+        `Status: ${mockComplaint.status}\n\n` +
+        `Keterangan: ${mockComplaint.description}\n\n` +
+        `Tarikh Hantar: ${mockComplaint.dateSubmitted}\n` +
+        `Kemaskini Terakhir: ${mockComplaint.lastUpdate}\n` +
+        `Anggaran Siap: ${mockComplaint.estimatedCompletion}`,
+        [{ text: 'OK' }]
+      );
+    }, 1000);
+
+    /* 
+    // Replace above with actual API call:
+    try {
+      const response = await axios.get(
+        `https://helpdesk.polimas.edu.my/api/complaints/${nomborTiket}`,
+        { params: { email } }
+      );
+      
+      // Navigate to complaint details screen
+      router.push({
+        pathname: '/complaint-details',
+        params: { complaint: JSON.stringify(response.data) }
+      });
     } catch (error: any) {
       if (error.response?.status === 404) {
         Alert.alert('Tidak Dijumpai', 'Tiada aduan ditemui dengan maklumat yang diberikan');
       } else {
-        console.error('Error checking UPS complaint:', error);
         Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
       }
     } finally {
       setLoading(false);
     }
+    */
   };
 
   return (
@@ -73,9 +103,9 @@ export default function SemakAduanUPSScreen() {
           <Ionicons name="chevron-back" size={24} color={TEXT_COLOR} />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Semak Status Aduan UPS</Text>
+          <Text style={styles.headerTitle}>Semak Status Aduan</Text>
           <Text style={styles.headerSubtitle}>
-            Masukkan e-mel dan nombor aduan untuk melihat kemaskini.
+            Masukkan e-mel dan nombor tiket untuk melihat kemaskini.
           </Text>
         </View>
         <View style={styles.headerRightSpacer} />
@@ -85,12 +115,12 @@ export default function SemakAduanUPSScreen() {
         <View style={styles.formCard}>
           {/* Email Field */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>E-mel</Text>
+            <Text style={styles.label}>E-mel *</Text>
             <TextInput
               mode="outlined"
               value={email}
               onChangeText={setEmail}
-              placeholder="Masukkan alamat e-mel"
+              placeholder="nama@polimas.edu.my"
               keyboardType="email-address"
               autoCapitalize="none"
               style={styles.input}
@@ -99,18 +129,21 @@ export default function SemakAduanUPSScreen() {
             />
           </View>
 
-          {/* Complaint Number Field */}
+          {/* Ticket Number Field */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Nombor Aduan</Text>
+            <Text style={styles.label}>Nombor Tiket *</Text>
             <TextInput
               mode="outlined"
-              value={nomborAduan}
-              onChangeText={setNomborAduan}
-              placeholder="Masukkan nombor aduan"
+              value={nomborTiket}
+              onChangeText={setNomborTiket}
+              placeholder="Contoh: ADU12345678"
               style={styles.input}
               outlineColor="#E5E7EB"
               activeOutlineColor={PRIMARY}
             />
+            <Text style={styles.helperText}>
+              Nombor tiket dihantar ke e-mel anda selepas aduan dibuat
+            </Text>
           </View>
 
           {/* Action Button */}
@@ -120,8 +153,9 @@ export default function SemakAduanUPSScreen() {
             disabled={loading}
             activeOpacity={0.9}
           >
+            <Ionicons name="search-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
             <Text style={styles.checkButtonText}>
-              {loading ? 'Menyemak...' : 'Papar Aduan'}
+              {loading ? 'Menyemak...' : 'Semak Aduan'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -132,15 +166,53 @@ export default function SemakAduanUPSScreen() {
             <Ionicons name="information-circle" size={24} color={PRIMARY} />
             <Text style={styles.infoTitle}>Maklumat Berguna</Text>
           </View>
-          <Text style={styles.infoText}>
-            • Nombor aduan dihantar ke e-mel anda selepas aduan dibuat
-          </Text>
-          <Text style={styles.infoText}>
-            • Status aduan akan dikemaskini secara berkala
-          </Text>
-          <Text style={styles.infoText}>
-            • Hubungi Unit Pengurusan Sumber untuk sebarang pertanyaan
-          </Text>
+          <View style={styles.infoItem}>
+            <Ionicons name="checkmark-circle-outline" size={16} color="#22C55E" />
+            <Text style={styles.infoText}>
+              Nombor tiket dihantar ke e-mel anda selepas aduan dibuat
+            </Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Ionicons name="time-outline" size={16} color="#F59E0B" />
+            <Text style={styles.infoText}>
+              Status aduan akan dikemaskini secara berkala
+            </Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Ionicons name="mail-outline" size={16} color="#3B82F6" />
+            <Text style={styles.infoText}>
+              Anda akan menerima notifikasi e-mel untuk setiap kemaskini
+            </Text>
+          </View>
+        </View>
+
+        {/* Status Guide */}
+        <View style={styles.statusGuide}>
+          <Text style={styles.statusGuideTitle}>Status Aduan</Text>
+          
+          <View style={styles.statusItem}>
+            <View style={[styles.statusDot, { backgroundColor: '#22C55E' }]} />
+            <View style={styles.statusContent}>
+              <Text style={styles.statusName}>Diterima</Text>
+              <Text style={styles.statusDesc}>Aduan telah diterima dan didaftarkan</Text>
+            </View>
+          </View>
+
+          <View style={styles.statusItem}>
+            <View style={[styles.statusDot, { backgroundColor: '#F59E0B' }]} />
+            <View style={styles.statusContent}>
+              <Text style={styles.statusName}>Dalam Proses</Text>
+              <Text style={styles.statusDesc}>Sedang diproses oleh pasukan teknikal</Text>
+            </View>
+          </View>
+
+          <View style={styles.statusItem}>
+            <View style={[styles.statusDot, { backgroundColor: '#3B82F6' }]} />
+            <View style={styles.statusContent}>
+              <Text style={styles.statusName}>Selesai</Text>
+              <Text style={styles.statusDesc}>Aduan telah diselesaikan</Text>
+            </View>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -200,7 +272,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   fieldContainer: {
-    marginBottom: 24,
+    marginBottom: 20,
   },
   label: {
     fontSize: 16,
@@ -211,7 +283,14 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#FFFFFF',
   },
+  helperText: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 6,
+    fontStyle: 'italic',
+  },
   checkButton: {
+    flexDirection: 'row',
     backgroundColor: PRIMARY,
     paddingVertical: 16,
     borderRadius: 24,
@@ -230,17 +309,17 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   infoCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#FFFBEB',
     borderRadius: 24,
     padding: 20,
     marginTop: 20,
     borderWidth: 1,
-    borderColor: '#93C5FD',
+    borderColor: '#FCD34D',
   },
   infoHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   infoTitle: {
     fontSize: 16,
@@ -248,10 +327,54 @@ const styles = StyleSheet.create({
     color: TEXT_COLOR,
     marginLeft: 8,
   },
+  infoItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
   infoText: {
     fontSize: 13,
-    color: '#1E40AF',
+    color: '#92400E',
     lineHeight: 20,
-    marginBottom: 8,
+    marginLeft: 12,
+    flex: 1,
+  },
+  statusGuide: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 20,
+    marginTop: 20,
+  },
+  statusGuideTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: TEXT_COLOR,
+    marginBottom: 16,
+  },
+  statusItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  statusDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginTop: 4,
+    marginRight: 12,
+  },
+  statusContent: {
+    flex: 1,
+  },
+  statusName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: TEXT_COLOR,
+    marginBottom: 2,
+  },
+  statusDesc: {
+    fontSize: 13,
+    color: '#6B7280',
+    lineHeight: 18,
   },
 });

@@ -47,22 +47,42 @@ export default function UPSElektrikalForm({ userInfo, onBack, onSubmit }: Props)
     keteranganAduan: '',
   });
 
-  const handleSubmit = () => {
-    // Validate required fields
-    if (!formData.unit || !formData.kategoriPengguna || !formData.jenisElektrik || !formData.keteranganAduan) {
-      Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
-      return;
-    }
+const handleSubmit = () => {
+  // Validate required fields
+  if (!formData.unit || !formData.kategoriPengguna || !formData.jenisElektrik || !formData.keteranganAduan) {
+    Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
+    return;
+  }
 
-    const completeData = { ...userInfo, ...formData };
-    console.log('Data dihantar:', completeData);
-    
-    Alert.alert(
-      'Berjaya',
-      'Aduan kerosakan elektrikal anda telah dihantar',
-      [{ text: 'OK', onPress: () => router.replace('/home') }]
-    );
-  };
+  const completeData = { ...userInfo, ...formData };
+  
+  // Generate ticket number (timestamp-based)
+  const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+  
+  console.log('Data dihantar:', completeData);
+  console.log('Ticket Number:', ticketNumber);
+  
+  // Show success with ticket number
+  Alert.alert(
+    'Berjaya! 🎉',
+    `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+    [
+      {
+        text: 'Semak Aduan',
+        onPress: () => {
+          router.push({
+            pathname: '/semak-aduan-ups',
+            params: { ticketNumber }
+          });
+        },
+      },
+      {
+        text: 'OK',
+        onPress: () => router.replace('/home'),
+      },
+    ]
+  );
+};
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
   const [showKategoriDropdown, setShowKategoriDropdown] = useState(false);
