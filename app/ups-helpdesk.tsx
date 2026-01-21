@@ -52,13 +52,26 @@ export default function UPSHelpdeskScreen() {
       return;
     }
 
+    const userInfo = {
+      nama: formData.nama,
+      emel: formData.emel,
+      noTelefon: formData.noTelefon,
+    };
+
     switch (formData.jenisAduan) {
       case 'kebersihan':
         router.push('/forms/ups-kebersihan');
         break;
 
       case 'elektrikal':
-        router.push('/forms/ups-elektrikal');
+        router.push({
+          pathname: '/forms/ups-elektrikal',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
 
       case 'infrastruktur':

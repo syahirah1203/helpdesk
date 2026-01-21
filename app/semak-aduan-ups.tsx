@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import {api} from '@/config/api';
 
 const PRIMARY = '#2563EB';
 const MUTED = '#6B7280';
@@ -25,6 +26,63 @@ export default function SemakAduanScreen() {
   }, [params]);
 
   const handleCheck = async () => {
+  if (!email || !nomborTiket) {
+    Alert.alert('Ralat', 'Sila isi semua medan yang diperlukan');
+    return;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    Alert.alert('Ralat', 'Sila masukkan alamat e-mel yang sah');
+    return;
+  }
+
+  // Validate ticket number (5 digits)
+  if (!/^\d{5}$/.test(nomborTiket)) {
+    Alert.alert('Ralat', 'Nombor tiket mestilah 5 digit');
+    return;
+  }
+
+  setLoading(true);
+
+try {
+    // Get from MockAPI
+    console.log('Checking ticket:', nomborTiket, 'for email:', email);
+    const complaint = await api.getComplaint(nomborTiket, email);
+    
+    setLoading(false);
+    
+    if (!complaint) {
+      Alert.alert('Tidak Dijumpai', 'Tiada aduan ditemui dengan maklumat yang diberikan');
+      return;
+    }
+
+    // Format dates
+    const submittedDate = new Date(complaint.dateSubmitted);
+    const updatedDate = new Date(complaint.lastUpdate);
+    
+    // Show complaint details
+    Alert.alert(
+      'Maklumat Aduan ✅',
+      `Nombor Tiket: ${complaint.ticketNumber}\n\n` +
+      `Kategori: ${complaint.category}\n` +
+      `Sub-kategori: ${complaint.subcategory || '-'}\n` +
+      `Status: ${complaint.status}\n\n` +
+      `Keterangan: ${complaint.description}\n\n` +
+      `Lokasi: ${complaint.location || '-'}\n` +
+      `Unit: ${complaint.unit}\n\n` +
+      `Tarikh Hantar: ${submittedDate.toLocaleDateString('ms-MY')} ${submittedDate.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}\n` +
+      `Kemaskini Terakhir: ${updatedDate.toLocaleDateString('ms-MY')} ${updatedDate.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}`,
+      [{ text: 'OK' }]
+    );
+  } catch (error) {
+    setLoading(false);
+    console.error('Check error:', error);
+    Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
+  }
+};
+
+  /*const handleCheck = async () => {
     if (!email || !nomborTiket) {
       Alert.alert('Ralat', 'Sila isi semua medan yang diperlukan');
       return;
@@ -68,10 +126,9 @@ export default function SemakAduanScreen() {
       );
     }, 1000);
 
-    /* 
     // Replace above with actual API call:
     try {
-      const response = await axios.get(
+      const response = await api.getComplaint(nomborTiket, email);
         `https://helpdesk.polimas.edu.my/api/complaints/${nomborTiket}`,
         { params: { email } }
       );
@@ -90,8 +147,8 @@ export default function SemakAduanScreen() {
     } finally {
       setLoading(false);
     }
-    */
-  };
+    
+  };*/
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
