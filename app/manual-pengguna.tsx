@@ -217,14 +217,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: MUTED,
     lineHeight: 20,
-    marginTop: 12,
+    marginTop: 5,
+    marginBottom: 5,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: TEXT_COLOR,
     marginHorizontal: 24,
-    marginTop: 32,
+    marginTop: 12,
     marginBottom: 12,
   },
   stepCard: {
