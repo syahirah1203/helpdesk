@@ -190,7 +190,7 @@ export default function HomeScreen() {
               >
                 <Ionicons
                   name="notifications-outline"
-                  size={20}
+                  size={22}
                   color={TEXT_COLOR}
                 />
                 {unreadCount > 0 && (
@@ -361,11 +361,13 @@ const styles = StyleSheet.create({
   userNameText: { fontSize: 24, fontWeight: '800', color: TEXT_COLOR },
 
   iconButton: {
-    marginRight: 12,
-    padding: 8,
-    borderRadius: 999,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 10,
     backgroundColor: '#FDE9DF',
-    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   notificationBadge: {
@@ -374,8 +376,8 @@ const styles = StyleSheet.create({
     right: 4,
     backgroundColor: '#EF4444',
     borderRadius: 10,
-    minWidth: 18,
-    height: 18,
+    minWidth: 15,
+    height: 15,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
