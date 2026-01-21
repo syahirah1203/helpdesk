@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 
 const PRIMARY = '#D36B34';
@@ -46,20 +46,40 @@ export default function PermohonanUsernameForm({ userInfo, onBack, onSubmit }: P
     lokasiPenempatan: '',
   });
 
-  const handleSubmit = (data: any) => {
-    console.log('Data dihantar:', data);
-    setFormData({
-      nomorKadPengenalan: '',
-      jawatan: '',
-      namaJawatan: '',
-      gredJawatan: '',
-      waktuBekerja: '',
-      alamatEmelLama: '',
-      cadanganUsername: '',
-      unit: '',
-      lokasiPenempatan: '',
-    });
-    router.replace('/home');
+  const handleSubmit = () => {
+    if (!formData.nomorKadPengenalan || !formData.jawatan || !formData.namaJawatan || !formData.gredJawatan || !formData.waktuBekerja || !formData.cadanganUsername || !formData.unit || !formData.lokasiPenempatan) {
+      Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
+      return;
+    }
+
+    const completeData = { ...userInfo, ...formData };
+  
+    // Generate ticket number (timestamp-based)
+    const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+    
+    console.log('Data dihantar:', completeData);
+    console.log('Ticket Number:', ticketNumber);
+    
+    // Show success with ticket number
+    Alert.alert(
+      'Berjaya! 🎉',
+      `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+      [
+        {
+          text: 'Semak Aduan',
+          onPress: () => {
+            router.push({
+              pathname: '/semak-aduan',
+              params: { ticketNumber }
+            });
+          },
+        },
+        {
+          text: 'OK',
+          onPress: () => router.replace('/home'),
+        },
+      ]
+    );
   };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
@@ -245,7 +265,7 @@ export default function PermohonanUsernameForm({ userInfo, onBack, onSubmit }: P
             </ScrollView>
           )}
 
-          <Text style={styles.inputLabel}>Lokasi Penempatan</Text>
+          <Text style={styles.inputLabel}>Lokasi Penempatan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiPenempatan}
@@ -259,7 +279,7 @@ export default function PermohonanUsernameForm({ userInfo, onBack, onSubmit }: P
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => handleSubmit({ ...userInfo, ...formData })}
+            onPress={handleSubmit}
           >
             <Text style={styles.primaryButtonText}>Hantar Permohonan</Text>
           </TouchableOpacity>

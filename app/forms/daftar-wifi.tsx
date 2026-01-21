@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Checkbox, Text, TextInput } from 'react-native-paper';
 
 const PRIMARY = '#D36B34';
@@ -36,22 +36,41 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
     keteranganAduan: '',
   });
 
-  const handleSubmit = (data: any) => {
-    console.log('Data dihantar:', data);
-    setFormData({
-      nomorMatrik: '',
-      nomorIC: '',
-      program: '',
-      intake: '',
-      masalahWifi: '',
-      lainLainKeterangan: '',
-      unit: '',
-      lokasiKerosakan: '',
-      kategoriPengguna: '',
-      keteranganAduan: '',
-    });
-    router.replace('/home');
-  };
+  const handleSubmit = () => {
+    if (!formData.nomorMatrik || !formData.nomorIC || !formData.program || !formData.intake || !formData.unit || !formData.kategoriPengguna || !formData.lokasiKerosakan || !formData.keteranganAduan) {
+          Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
+          return;
+        }
+    
+        const completeData = { ...userInfo, ...formData };
+      
+        // Generate ticket number (timestamp-based)
+        const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+        
+        console.log('Data dihantar:', completeData);
+        console.log('Ticket Number:', ticketNumber);
+        
+        // Show success with ticket number
+        Alert.alert(
+          'Berjaya! 🎉',
+          `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+          [
+            {
+              text: 'Semak Aduan',
+              onPress: () => {
+                router.push({
+                  pathname: '/semak-aduan',
+                  params: { ticketNumber }
+                });
+              },
+            },
+            {
+              text: 'OK',
+              onPress: () => router.replace('/home'),
+            },
+          ]
+        );
+      };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
   const [showKategoriDropdown, setShowKategoriDropdown] = useState(false);
@@ -76,7 +95,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
             <Text style={styles.title}>Maklumat WiFi Pelajar</Text>
           </View>
 
-          <Text style={styles.inputLabel}>No. Matrik (Username)</Text>
+          <Text style={styles.inputLabel}>No. Matrik (Username) *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorMatrik}
@@ -88,7 +107,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>No. IC (Katalaluan)</Text>
+          <Text style={styles.inputLabel}>No. IC (Katalaluan) *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorIC}
@@ -101,7 +120,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Program</Text>
+          <Text style={styles.inputLabel}>Program *</Text>
           <TextInput
             mode="outlined"
             value={formData.program}
@@ -113,7 +132,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Intake</Text>
+          <Text style={styles.inputLabel}>Intake *</Text>
           <TextInput
             mode="outlined"
             value={formData.intake}
@@ -125,7 +144,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Masalah WiFi</Text>
+          <Text style={styles.inputLabel}>Masalah WiFi *</Text>
           <View style={styles.checkboxContainer}>
             <View style={styles.checkboxRow}>
               <Checkbox.Android
@@ -194,7 +213,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
             </ScrollView>
           )}
 
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}
@@ -255,7 +274,7 @@ export default function DaftarWifiForm({ userInfo, onBack, onSubmit }: Props) {
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => handleSubmit({ ...userInfo, ...formData })}
+            onPress={handleSubmit}
           >
             <Text style={styles.primaryButtonText}>Hantar Aduan</Text>
           </TouchableOpacity>

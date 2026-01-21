@@ -33,7 +33,7 @@ export default function CapaianRangkaianForm({ userInfo, onBack, onSubmit }: Pro
 
   const handleSubmit = () => {
     // Validate required fields
-    if (!formData.unit || !formData.kategoriPengguna || !formData.ringkasanAduan || !formData.keteranganAduan) {
+    if (!formData.unit || !formData.kategoriPengguna || !formData.lokasiKerosakan ||!formData.ringkasanAduan || !formData.keteranganAduan) {
       Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
       return;
     }
@@ -125,7 +125,7 @@ export default function CapaianRangkaianForm({ userInfo, onBack, onSubmit }: Pro
             </ScrollView>
             )}
 
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}

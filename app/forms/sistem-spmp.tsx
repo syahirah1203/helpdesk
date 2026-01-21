@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 
 const PRIMARY = '#D36B34';
@@ -35,20 +35,40 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
     keteranganAduan: '',
   });
 
-  const handleSubmit = (data: any) => {
-    console.log('Data dihantar:', data);
-    setFormData({
-      nomorMatrik: '',
-      nomorKadPengenalan: '',
-      kelas: '',
-      intake: '',
-      semester: '',
-      unit: '',
-      lokasiKerosakan: '',
-      kategoriPengguna: '',
-      keteranganAduan: '',
-    });
-    router.replace('/home');
+  const handleSubmit = () => {
+    if (!formData.nomorMatrik || !formData.nomorKadPengenalan || !formData.unit || !formData.kategoriPengguna || !formData.lokasiKerosakan || !formData.keteranganAduan) {
+      Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
+      return;
+    }
+
+    const completeData = { ...userInfo, ...formData };
+  
+    // Generate ticket number (timestamp-based)
+    const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+    
+    console.log('Data dihantar:', completeData);
+    console.log('Ticket Number:', ticketNumber);
+    
+    // Show success with ticket number
+    Alert.alert(
+      'Berjaya! 🎉',
+      `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+      [
+        {
+          text: 'Semak Aduan',
+          onPress: () => {
+            router.push({
+              pathname: '/semak-aduan',
+              params: { ticketNumber }
+            });
+          },
+        },
+        {
+          text: 'OK',
+          onPress: () => router.replace('/home'),
+        },
+      ]
+    );
   };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
@@ -74,7 +94,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
             <Text style={styles.title}>Maklumat SPMP Pelajar</Text>
           </View>
 
-          <Text style={styles.inputLabel}>Nombor Matrik</Text>
+          <Text style={styles.inputLabel}>Nombor Matrik *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorMatrik}
@@ -86,7 +106,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Nombor Kad Pengenalan</Text>
+          <Text style={styles.inputLabel}>Nombor Kad Pengenalan *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorKadPengenalan}
@@ -99,7 +119,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Kelas</Text>
+          <Text style={styles.inputLabel}>Kelas *</Text>
           <TextInput
             mode="outlined"
             value={formData.kelas}
@@ -111,7 +131,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Intake</Text>
+          <Text style={styles.inputLabel}>Intake *</Text>
           <TextInput
             mode="outlined"
             value={formData.intake}
@@ -123,7 +143,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Semester</Text>
+          <Text style={styles.inputLabel}>Semester *</Text>
           <TextInput
             mode="outlined"
             value={formData.semester}
@@ -168,7 +188,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
             </ScrollView>
           )}
 
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}
@@ -229,7 +249,7 @@ export default function SistemSPMPForm({ userInfo, onBack, onSubmit }: Props) {
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => handleSubmit({ ...userInfo, ...formData })}
+            onPress={handleSubmit}
           >
             <Text style={styles.primaryButtonText}>Hantar Aduan</Text>
           </TouchableOpacity>

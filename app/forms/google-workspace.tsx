@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 
 const PRIMARY = '#D36B34';
@@ -32,17 +32,40 @@ export default function GoogleWorkspaceForm({ userInfo, onBack, onSubmit }: Prop
     keteranganAduan: '',
   });
 
-  const handleSubmit = (data: any) => {
-    console.log('Data dihantar:', data);
-    setFormData({
-      nomorMatrik: '',
-      nomorKadPengenalan: '',
-      unit: '',
-      lokasiKerosakan: '',
-      kategoriPengguna: '',
-      keteranganAduan: '',
-    });
-    router.replace('/home');
+  const handleSubmit = () => {
+    if (!formData.nomorMatrik || !formData.nomorKadPengenalan || !formData.unit || !formData.kategoriPengguna || !formData.lokasiKerosakan || !formData.keteranganAduan) {
+      Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
+      return;
+    }
+
+    const completeData = { ...userInfo, ...formData };
+  
+    // Generate ticket number (timestamp-based)
+    const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+    
+    console.log('Data dihantar:', completeData);
+    console.log('Ticket Number:', ticketNumber);
+    
+    // Show success with ticket number
+    Alert.alert(
+      'Berjaya! 🎉',
+      `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+      [
+        {
+          text: 'Semak Aduan',
+          onPress: () => {
+            router.push({
+              pathname: '/semak-aduan',
+              params: { ticketNumber }
+            });
+          },
+        },
+        {
+          text: 'OK',
+          onPress: () => router.replace('/home'),
+        },
+      ]
+    );
   };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
@@ -68,7 +91,7 @@ export default function GoogleWorkspaceForm({ userInfo, onBack, onSubmit }: Prop
             <Text style={styles.title}>Maklumat GWFE Pelajar</Text>
           </View>
 
-          <Text style={styles.inputLabel}>Nombor Matrik</Text>
+          <Text style={styles.inputLabel}>Nombor Matrik *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorMatrik}
@@ -80,7 +103,7 @@ export default function GoogleWorkspaceForm({ userInfo, onBack, onSubmit }: Prop
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Nombor Kad Pengenalan</Text>
+          <Text style={styles.inputLabel}>Nombor Kad Pengenalan *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorKadPengenalan}
@@ -126,7 +149,7 @@ export default function GoogleWorkspaceForm({ userInfo, onBack, onSubmit }: Prop
             </ScrollView>
           )}
 
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}
@@ -187,7 +210,7 @@ export default function GoogleWorkspaceForm({ userInfo, onBack, onSubmit }: Prop
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => handleSubmit({ ...userInfo, ...formData })}
+            onPress={handleSubmit}
           >
             <Text style={styles.primaryButtonText}>Hantar Aduan</Text>
           </TouchableOpacity>

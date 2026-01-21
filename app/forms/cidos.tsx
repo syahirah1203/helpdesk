@@ -39,7 +39,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
 
   const handleSubmit = () => {
     // Validate required fields
-    if (!formData.unit || !formData.kategoriPengguna || !formData.keteranganAduan) {
+    if (!formData.nomorMatrik || !formData.nomorKadPengenalan || !formData.kelas || !formData.intake || !formData.semester || !formData.unit || !formData.kategoriPengguna || !formData.keteranganAduan) {
       Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
       return;
     }
@@ -97,7 +97,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             <Text style={styles.title}>Maklumat CIDOS Pelajar</Text>
           </View>
 
-          <Text style={styles.inputLabel}>Nombor Matrik</Text>
+          <Text style={styles.inputLabel}>Nombor Matrik *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorMatrik}
@@ -109,7 +109,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Nombor Kad Pengenalan</Text>
+          <Text style={styles.inputLabel}>Nombor Kad Pengenalan *</Text>
           <TextInput
             mode="outlined"
             value={formData.nomorKadPengenalan}
@@ -122,7 +122,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Kelas</Text>
+          <Text style={styles.inputLabel}>Kelas *</Text>
           <TextInput
             mode="outlined"
             value={formData.kelas}
@@ -134,7 +134,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Intake</Text>
+          <Text style={styles.inputLabel}>Intake *</Text>
           <TextInput
             mode="outlined"
             value={formData.intake}
@@ -146,7 +146,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Semester</Text>
+          <Text style={styles.inputLabel}>Semester *</Text>
           <TextInput
             mode="outlined"
             value={formData.semester}
@@ -158,7 +158,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Masalah CIDOS</Text>
+          <Text style={styles.inputLabel}>Masalah CIDOS *</Text>
           <View style={styles.checkboxContainer}>
             <View style={styles.checkboxRow}>
               <Checkbox.Android
@@ -245,7 +245,7 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
             </ScrollView>
           )}
 
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}
