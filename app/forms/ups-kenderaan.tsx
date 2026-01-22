@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
+import { api } from '@/config/api';
 
 const PRIMARY = '#2563EB';
 const TEXT_COLOR = '#1F2937';
@@ -16,13 +17,14 @@ const UNITS = [
   'UPS', 'USKK', 'USTM'
 ];
 
-interface Props {
-  userInfo: { nama: string; emel: string; noTelefon: string };
-  onBack: () => void;
-  onSubmit: (data: any) => void;
-}
-
-export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) {
+export default function UPSKenderaanForm() {
+  // Get user info from params
+  const params = useLocalSearchParams();
+  const userInfo = {
+    nama: params.nama as string || '',
+    emel: params.emel as string || '',
+    noTelefon: params.noTelefon as string || '',
+  };
   const [formData, setFormData] = useState({
     jenisKenderaan: '',
     noKenderaan: '',
@@ -35,29 +37,58 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
     keteranganAduan: '',
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // Validate required fields
-    if (!formData.unit || !formData.kategoriPengguna || !formData.ringkasanAduan || !formData.keteranganAduan) {
+    if (!formData.jenisKenderaan || !formData.noKenderaan || !formData.speedometer || !formData.jenisPenyelenggaraan || !formData.unit || !formData.lokasiKerosakan || !formData.kategoriPengguna || !formData.ringkasanAduan || !formData.keteranganAduan) {
       Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
       return;
     }
 
-    const completeData = { ...userInfo, ...formData };
     const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
+    const descriptionLines = [
+      `Ringkasan: ${formData.ringkasanAduan}`,
+      `Jenis Kenderaan: ${formData.jenisKenderaan}`,
+      `No Kenderaan: ${formData.noKenderaan}`,
+      `Speedometer: ${formData.speedometer}`,
+      `Keterangan: ${formData.keteranganAduan}`,
+    ];
+
+    const completeData = {
+        ticketNumber,
+        email: userInfo.emel,
+        name: userInfo.nama,
+        phone: userInfo.noTelefon,
+        category: 'Penyelenggaraan Kenderaan',
+        subcategory: formData.jenisPenyelenggaraan,
+        kategoriPengguna: formData.kategoriPengguna,
+        unit: formData.unit,
+        location: formData.lokasiKerosakan || '-',
+        description: descriptionLines.join('\n'),
+        status: 'Diterima',
+        dateSubmitted: new Date().toISOString(),
+        lastUpdate: new Date().toISOString(),
+      };
+
+    try {
+      // Submit to API
+      console.log('Sending to API:', completeData);
+      const result = await api.submitComplaint(completeData);
+      console.log('API Response:', result);
       
-    console.log('Data dihantar:', completeData);
-    console.log('Ticket Number:', ticketNumber);
-    
-    Alert.alert(
+      // Show success
+      Alert.alert(
         'Berjaya! 🎉',
-        `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+        `Aduan kerosakan kenderaan anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
         [
           {
             text: 'Semak Aduan',
             onPress: () => {
               router.push({
                 pathname: '/semak-aduan-ups',
-                params: { ticketNumber }
+                params: { 
+                  ticketNumber: ticketNumber,
+                  email: userInfo.emel 
+                }
               });
             },
           },
@@ -67,7 +98,11 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
           },
         ]
       );
-    };
+    } catch (error) {
+      console.error('Submit error:', error);
+      Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
+    }
+  };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
   const [showKategoriDropdown, setShowKategoriDropdown] = useState(false);
@@ -93,7 +128,7 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
             <Text style={styles.title}>Maklumat Kenderaan</Text>
           </View>
 
-          <Text style={styles.inputLabel}>Jenis Kenderaan</Text>
+          <Text style={styles.inputLabel}>Jenis Kenderaan *</Text>
           <TextInput
             mode="outlined"
             value={formData.jenisKenderaan}
@@ -105,7 +140,7 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>No. Kenderaan</Text>
+          <Text style={styles.inputLabel}>No. Kenderaan *</Text>
           <TextInput
             mode="outlined"
             value={formData.noKenderaan}
@@ -117,7 +152,7 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Speedometer semasa</Text>
+          <Text style={styles.inputLabel}>Speedometer semasa *</Text>
           <TextInput
             mode="outlined"
             value={formData.speedometer}
@@ -130,7 +165,7 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
             activeOutlineColor={PRIMARY}
           />
 
-          <Text style={styles.inputLabel}>Jenis Penyelenggaraan/kerosakan</Text>
+          <Text style={styles.inputLabel}>Jenis Penyelenggaraan/kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.jenisPenyelenggaraan}
@@ -176,7 +211,7 @@ export default function UPSKenderaanForm({ userInfo, onBack, onSubmit }: Props) 
             </ScrollView>
           )}
 
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}

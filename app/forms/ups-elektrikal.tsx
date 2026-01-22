@@ -55,7 +55,7 @@ export default function UPSElektrikalForm() {
   const KATEGORI_PENGGUNA = ['Kakitangan', 'Pelajar'];
 
   const handleSubmit = async () => {
-    if (!formData.unit || !formData.kategoriPengguna || !formData.jenisElektrik || !formData.keteranganAduan) {
+    if (!formData.unit || !formData.lokasiKerosakan || !formData.kategoriPengguna || !formData.jenisElektrik || !formData.keteranganAduan) {
     Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
     return;
   }
@@ -71,6 +71,7 @@ export default function UPSElektrikalForm() {
     phone: userInfo.noTelefon,
     category: 'Kerosakan Elektrikal',
     subcategory: formData.jenisElektrik,
+    kategoriPengguna: formData.kategoriPengguna,
     unit: formData.unit,
     location: formData.lokasiKerosakan || '',
     description: formData.keteranganAduan,
@@ -159,7 +160,7 @@ export default function UPSElektrikalForm() {
           )}
 
           {/* Lokasi */}
-          <Text style={styles.inputLabel}>Lokasi Kerosakan</Text>
+          <Text style={styles.inputLabel}>Lokasi Kerosakan *</Text>
           <TextInput
             mode="outlined"
             value={formData.lokasiKerosakan}

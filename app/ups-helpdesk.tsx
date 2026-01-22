@@ -60,7 +60,14 @@ export default function UPSHelpdeskScreen() {
 
     switch (formData.jenisAduan) {
       case 'kebersihan':
-        router.push('/forms/ups-kebersihan');
+        router.push({
+          pathname: '/forms/ups-kebersihan',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
 
       case 'elektrikal':
@@ -75,24 +82,59 @@ export default function UPSHelpdeskScreen() {
         break;
 
       case 'infrastruktur':
-        router.push('/forms/ups-infrastruktur');
+        router.push({
+          pathname: '/forms/ups-infrastruktur',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
 
       case 'kenderaan':
-        router.push('/forms/ups-kenderaan');
+        router.push({
+          pathname: '/forms/ups-kenderaan',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
 
       case 'mekanikal':
-        router.push('/forms/ups-mekanikal');
+        router.push({
+          pathname: '/forms/ups-mekanikal',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
 
       case 'perabot':
-        router.push('/forms/ups-perabot');
+        router.push({
+          pathname: '/forms/ups-perabot',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
 
       case 'lain':
       default:
-        router.push('/forms/ups-lain-lain');
+        router.push({
+          pathname: '/forms/ups-lain-lain',
+          params: { 
+            nama: userInfo.nama,
+            emel: userInfo.emel,
+            noTelefon: userInfo.noTelefon,
+          }
+        });
         break;
     }
   };

@@ -4,13 +4,11 @@ import { Text, TextInput } from 'react-native-paper';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import {api} from '@/config/api';
 
 const PRIMARY = '#2563EB';
-const MUTED = '#6B7280';
 const BACKGROUND = '#F8F9FA';
 const TEXT_COLOR = '#1F2937';
+const API_URL = 'https://6970497f78fec16a63fd4971.mockapi.io/complaints';
 
 export default function SemakAduanScreen() {
   const params = useLocalSearchParams();
@@ -23,66 +21,12 @@ export default function SemakAduanScreen() {
     if (params.ticketNumber) {
       setNomborTiket(params.ticketNumber as string);
     }
+    if (params.email) {
+      setEmail(params.email as string);
+    }
   }, [params]);
 
   const handleCheck = async () => {
-  if (!email || !nomborTiket) {
-    Alert.alert('Ralat', 'Sila isi semua medan yang diperlukan');
-    return;
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    Alert.alert('Ralat', 'Sila masukkan alamat e-mel yang sah');
-    return;
-  }
-
-  // Validate ticket number (5 digits)
-  if (!/^\d{5}$/.test(nomborTiket)) {
-    Alert.alert('Ralat', 'Nombor tiket mestilah 5 digit');
-    return;
-  }
-
-  setLoading(true);
-
-try {
-    // Get from MockAPI
-    console.log('Checking ticket:', nomborTiket, 'for email:', email);
-    const complaint = await api.getComplaint(nomborTiket, email);
-    
-    setLoading(false);
-    
-    if (!complaint) {
-      Alert.alert('Tidak Dijumpai', 'Tiada aduan ditemui dengan maklumat yang diberikan');
-      return;
-    }
-
-    // Format dates
-    const submittedDate = new Date(complaint.dateSubmitted);
-    const updatedDate = new Date(complaint.lastUpdate);
-    
-    // Show complaint details
-    Alert.alert(
-      'Maklumat Aduan ✅',
-      `Nombor Tiket: ${complaint.ticketNumber}\n\n` +
-      `Kategori: ${complaint.category}\n` +
-      `Sub-kategori: ${complaint.subcategory || '-'}\n` +
-      `Status: ${complaint.status}\n\n` +
-      `Keterangan: ${complaint.description}\n\n` +
-      `Lokasi: ${complaint.location || '-'}\n` +
-      `Unit: ${complaint.unit}\n\n` +
-      `Tarikh Hantar: ${submittedDate.toLocaleDateString('ms-MY')} ${submittedDate.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}\n` +
-      `Kemaskini Terakhir: ${updatedDate.toLocaleDateString('ms-MY')} ${updatedDate.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}`,
-      [{ text: 'OK' }]
-    );
-  } catch (error) {
-    setLoading(false);
-    console.error('Check error:', error);
-    Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
-  }
-};
-
-  /*const handleCheck = async () => {
     if (!email || !nomborTiket) {
       Alert.alert('Ralat', 'Sila isi semua medan yang diperlukan');
       return;
@@ -95,82 +39,103 @@ try {
       return;
     }
 
+    // Validate ticket number (5 digits)
+    if (!/^\d{5}$/.test(nomborTiket)) {
+      Alert.alert('Ralat', 'Nombor tiket mestilah 5 digit');
+      return;
+    }
+
     setLoading(true);
     
-    // Simulate API call (replace with actual API)
-    setTimeout(() => {
+    try {
+      // Fetch all complaints from API
+      const response = await fetch(API_URL);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch');
+      }
+      
+      const complaints = await response.json();
+      console.log(`Checking ticket: ${nomborTiket} for email: ${email}`);
+      console.log(`Total complaints in database: ${complaints.length}`);
+      
+      // Find matching complaint (case-insensitive email)
+      const complaint = complaints.find((c: any) => 
+        c.ticketNumber === nomborTiket && 
+        c.email.toLowerCase().trim() === email.toLowerCase().trim()
+      );
+      
       setLoading(false);
       
-      // Mock complaint data
-      const mockComplaint = {
-        ticketNumber: nomborTiket,
-        category: 'Kerosakan Elektrikal',
-        status: 'Dalam Proses',
-        description: 'Kerosakan lampu di Makmal 3',
-        dateSubmitted: '02 Jan 2026',
-        lastUpdate: '03 Jan 2026',
-        estimatedCompletion: '05 Jan 2026',
-      };
+      if (!complaint) {
+        Alert.alert(
+          'Tidak Dijumpai',
+          `Tiada aduan ditemui.\n\nNombor Tiket: ${nomborTiket}\nE-mel: ${email}\n\nSila pastikan maklumat adalah tepat.`
+        );
+        return;
+      }
 
+      // Format dates
+      const submittedDate = new Date(complaint.dateSubmitted);
+      const updatedDate = new Date(complaint.lastUpdate);
+      
       // Show complaint details
       Alert.alert(
         'Maklumat Aduan',
-        `Nombor Tiket: ${mockComplaint.ticketNumber}\n\n` +
-        `Kategori: ${mockComplaint.category}\n` +
-        `Status: ${mockComplaint.status}\n\n` +
-        `Keterangan: ${mockComplaint.description}\n\n` +
-        `Tarikh Hantar: ${mockComplaint.dateSubmitted}\n` +
-        `Kemaskini Terakhir: ${mockComplaint.lastUpdate}\n` +
-        `Anggaran Siap: ${mockComplaint.estimatedCompletion}`,
+        `Nombor Tiket: ${complaint.ticketNumber}\n\n` +
+        `Nama: ${complaint.name}\n` +
+        `E-mel: ${complaint.email}\n` +
+        `Telefon: ${complaint.phone}\n\n` +
+        `Kategori: ${complaint.category}\n` +
+        // Only show subcategory if it's not empty or dash
+        (complaint.subcategory && complaint.subcategory !== '-' 
+          ? `Jenis Kerosakan: ${complaint.subcategory}\n` 
+          : '') +
+        `Unit: ${complaint.unit}\n` +
+        `Lokasi: ${complaint.location || '-'}\n\n` +
+        `Keterangan: ${complaint.description}\n\n` +
+        `Status: ${complaint.status}\n\n` +
+        `Tarikh Hantar: ${submittedDate.toLocaleDateString('ms-MY', { 
+          day: 'numeric', 
+          month: 'short', 
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })}\n` +
+        `Kemaskini Terakhir: ${updatedDate.toLocaleDateString('ms-MY', { 
+          day: 'numeric', 
+          month: 'short', 
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })}`,
         [{ text: 'OK' }]
       );
-    }, 1000);
-
-    // Replace above with actual API call:
-    try {
-      const response = await api.getComplaint(nomborTiket, email);
-        `https://helpdesk.polimas.edu.my/api/complaints/${nomborTiket}`,
-        { params: { email } }
-      );
-      
-      // Navigate to complaint details screen
-      router.push({
-        pathname: '/complaint-details',
-        params: { complaint: JSON.stringify(response.data) }
-      });
-    } catch (error: any) {
-      if (error.response?.status === 404) {
-        Alert.alert('Tidak Dijumpai', 'Tiada aduan ditemui dengan maklumat yang diberikan');
-      } else {
-        Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
-      }
-    } finally {
+    } catch (error) {
       setLoading(false);
+      console.error('Check error:', error);
+      Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
     }
-    
-  };*/
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
-      <LinearGradient colors={[PRIMARY, '#3B82F6']} style={styles.header}>
+      <View style={styles.header}>
         <TouchableOpacity
-          style={styles.backButton}
           onPress={() => router.back()}
+          style={styles.backButton}
+          activeOpacity={0.8}
         >
-          <Ionicons name="arrow-back" size={20} color="#fff" />
+          <Ionicons name="chevron-back" size={24} color={TEXT_COLOR} />
         </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>Semak Status Aduan</Text>
-
-        <View style={{ width: 40 }} />
-      </LinearGradient>
-
-      {/* Subtitle (outside header) */}
-      <View style={styles.subtitleContainer}>
-        <Text style={styles.pageSubtitle}>
-          Masukkan e-mel dan nombor tiket untuk melihat kemaskini terkini.
-        </Text>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.headerTitle}>Semak Status Aduan</Text>
+          <Text style={styles.headerSubtitle}>
+            Masukkan e-mel dan nombor tiket untuk melihat kemaskini.
+          </Text>
+        </View>
+        <View style={styles.headerRightSpacer} />
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
@@ -198,13 +163,15 @@ try {
               mode="outlined"
               value={nomborTiket}
               onChangeText={setNomborTiket}
-              placeholder="Contoh: ADU12345678"
+              placeholder="12345"
+              keyboardType="numeric"
+              maxLength={5}
               style={styles.input}
               outlineColor="#E5E7EB"
               activeOutlineColor={PRIMARY}
             />
             <Text style={styles.helperText}>
-              Nombor tiket dihantar ke e-mel anda selepas aduan dibuat
+              Nombor tiket 5 digit dihantar ke e-mel anda selepas aduan dibuat
             </Text>
           </View>
 
@@ -287,51 +254,51 @@ const styles = StyleSheet.create({
     backgroundColor: BACKGROUND,
   },
   header: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 16,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E5E7EB',
   },
   backButton: {
-    width: 40,
-    height: 40,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginRight: 12,
+  },
+  headerTextContainer: {
+    flex: 1,
   },
   headerTitle: {
-    color: '#fff',
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '700',
+    color: TEXT_COLOR,
   },
   headerSubtitle: {
     marginTop: 2,
     fontSize: 13,
-    color: '#FDECDC',
+    color: '#6B7280',
   },
-  subtitleContainer: {
-    paddingHorizontal: 24,
-    paddingTop: 16,
-  },
-  pageSubtitle: {
-    fontSize: 14,
-    color: MUTED,
+  headerRightSpacer: {
+    width: 36,
   },
   content: {
     flex: 1,
   },
   contentContainer: {
     paddingHorizontal: 20,
+    paddingVertical: 20,
   },
   formCard: {
-    backgroundColor: '#fff',
     borderRadius: 24,
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 18,
     paddingVertical: 18,
-    marginHorizontal: 0,
-    marginTop: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 12,
+    elevation: 4,
   },
   fieldContainer: {
     marginBottom: 20,
