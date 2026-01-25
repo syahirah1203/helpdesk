@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
+import { api } from '@/config/api';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';
@@ -18,13 +19,15 @@ const UNITS = [
 
 const JENIS_PERKAKASAN = ['Komputer', 'Laptop', 'LCD', 'Pencetak', 'Lain-lain Perkakasan'];
 
-interface Props {
-  userInfo: { nama: string; emel: string; noTelefon: string };
-  onBack: () => void;
-  onSubmit: (data: any) => void;
-}
+export default function RosakPeralatanForm() {
+  const params = useLocalSearchParams();
 
-export default function RosakPeralatanForm({ userInfo, onBack, onSubmit }: Props) {
+  const userInfo = {
+    nama: params.nama as string,
+    emel: params.emel as string,
+    noTelefon: params.noTelefon as string,
+  };
+
   const [formData, setFormData] = useState({
     unit: '',
     lokasiKerosakan: '',
@@ -36,41 +39,86 @@ export default function RosakPeralatanForm({ userInfo, onBack, onSubmit }: Props
     nomborSerial: '',
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async() => {
     if (!formData.unit || !formData.kategoriPengguna || !formData.lokasiKerosakan ||!formData.jenisPerkakasan || !formData.keteranganAduan || !formData.jenamaModel || !formData.noPendaftaran || !formData.nomborSerial) {
       Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
       return;
     }
 
-    const completeData = { ...userInfo, ...formData };
-  
     // Generate ticket number (timestamp-based)
     const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
-    
-    console.log('Data dihantar:', completeData);
-    console.log('Ticket Number:', ticketNumber);
-    
-    // Show success with ticket number
-    Alert.alert(
-      'Berjaya! 🎉',
-      `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
-      [
-        {
-          text: 'Semak Aduan',
-          onPress: () => {
-            router.push({
-              pathname: '/semak-aduan',
-              params: { ticketNumber }
-            });
-          },
-        },
-        {
-          text: 'OK',
-          onPress: () => router.replace('/home'),
-        },
-      ]
-    );
-  };
+    const descriptionLines = [
+      `Jenama Model: ${formData.jenamaModel}`,
+      `No. Pendaftaran: ${formData.noPendaftaran}`,
+      `Nombor Serial: ${formData.nomborSerial}`,
+      `Keterangan: ${formData.keteranganAduan}`,
+    ];
+
+    // Prepare data
+    const completeData = {
+      ticketNumber,
+      email: userInfo.emel,
+      name: userInfo.nama,
+      phone: userInfo.noTelefon,
+      category: 'Kerosakan Peralatan ICT',
+      subcategory: formData.jenisPerkakasan,
+      kategoriPengguna: formData.kategoriPengguna,
+      unit: formData.unit,
+      location: formData.lokasiKerosakan || '',
+      description: descriptionLines.join('\n'),
+      status: 'Diterima',
+      dateSubmitted: new Date().toISOString(),
+      lastUpdate: new Date().toISOString(),
+    };
+
+    try {
+      // Submit to API
+      console.log('Sending to API:', completeData);
+      const result = await api.submitComplaint(completeData);
+      console.log('API Response:', result);
+      
+      // Show success
+      Alert.alert(
+        'Berjaya! 🎉',
+        `Aduan anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+        [
+          {
+                text: 'Semak Aduan',
+                onPress: () => {
+                  // Clear form first
+                  setFormData({
+                    unit: '',
+                    lokasiKerosakan: '',
+                    kategoriPengguna: '',
+                    jenisPerkakasan: '',
+                    keteranganAduan: '',
+                    jenamaModel: '',
+                    noPendaftaran: '',
+                    nomborSerial: '',
+                  });
+                  
+                // Navigate to semak aduan
+                router.push({
+                  pathname: '/semak-aduan',
+                  params: { 
+                    ticketNumber: ticketNumber,
+                    email: userInfo.emel,
+                    fromSubmission: 'true',
+                  }
+                });
+              },
+            },
+            {
+              text: 'OK',
+              onPress: () => router.replace('/home'),
+            },
+          ]
+        );
+      } catch (error) {
+        console.error('Submit error:', error);
+        Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
+      }
+    };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);
   const [showKategoriDropdown, setShowKategoriDropdown] = useState(false);

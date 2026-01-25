@@ -31,7 +31,7 @@ const JENIS_ELEKTRIK = [
 ];
 
 export default function UPSElektrikalForm() {
-  // ✅ Get user info from route params
+  //Get user info from route params
   const params = useLocalSearchParams();
 
   const userInfo = {
@@ -93,17 +93,42 @@ export default function UPSElektrikalForm() {
       [
         {
           text: 'Semak Aduan',
-          onPress: () => router.push({
+          onPress: () => {
+            // Clear form first
+            setFormData({
+              unit: '',
+              lokasiKerosakan: '',
+              kategoriPengguna: '',
+              jenisElektrik: '', // Change based on form
+              keteranganAduan: '',
+            });
+            
+          // Navigate to semak aduan
+          router.push({
             pathname: '/semak-aduan-ups',
             params: { 
               ticketNumber: ticketNumber,
-              email: userInfo.emel 
+              email: userInfo.emel,
+              fromSubmission: 'true',
             }
-          }),
+          });
         },
-        {
+      },
+      {
           text: 'OK',
-          onPress: () => router.replace('/home'),
+          onPress: () => {
+            // Clear form
+            setFormData({
+              unit: '',
+              lokasiKerosakan: '',
+              kategoriPengguna: '',
+              jenisElektrik: '',
+              keteranganAduan: '',
+            });
+            
+            // Go home
+            router.replace('/home');
+          },
         },
       ]
     );

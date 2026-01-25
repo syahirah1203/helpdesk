@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, BackHandler } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const PRIMARY = '#2563EB';
+const MUTED = '#6B7280';
 const BACKGROUND = '#F8F9FA';
 const TEXT_COLOR = '#1F2937';
 const API_URL = 'https://6970497f78fec16a63fd4971.mockapi.io/complaints';
 
 export default function SemakAduanScreen() {
   const params = useLocalSearchParams();
+  const fromSubmission = params.fromSubmission === 'true';
   const [email, setEmail] = useState('');
   const [nomborTiket, setNomborTiket] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,6 +28,18 @@ export default function SemakAduanScreen() {
       setEmail(params.email as string);
     }
   }, [params]);
+
+  // Handle Android back button - go to home if from submission
+  useEffect(() => {
+    if (fromSubmission) {
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+        router.replace('/home');
+        return true; // Prevent default back behavior
+      });
+      
+      return () => backHandler.remove();
+    }
+  }, [fromSubmission]);
 
   const handleCheck = async () => {
     if (!email || !nomborTiket) {
@@ -79,6 +94,9 @@ export default function SemakAduanScreen() {
       const submittedDate = new Date(complaint.dateSubmitted);
       const updatedDate = new Date(complaint.lastUpdate);
       
+      // Check if subcategory should be shown
+      const showSubcategory = complaint.subcategory && complaint.subcategory !== '-';
+      
       // Show complaint details
       Alert.alert(
         'Maklumat Aduan',
@@ -87,10 +105,7 @@ export default function SemakAduanScreen() {
         `E-mel: ${complaint.email}\n` +
         `Telefon: ${complaint.phone}\n\n` +
         `Kategori: ${complaint.category}\n` +
-        // Only show subcategory if it's not empty or dash
-        (complaint.subcategory && complaint.subcategory !== '-' 
-          ? `Jenis Kerosakan: ${complaint.subcategory}\n` 
-          : '') +
+        (showSubcategory ? `Jenis Kerosakan: ${complaint.subcategory}\n` : '') +
         `Unit: ${complaint.unit}\n` +
         `Lokasi: ${complaint.location || '-'}\n\n` +
         `Keterangan: ${complaint.description}\n\n` +
@@ -121,21 +136,31 @@ export default function SemakAduanScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
-      <View style={styles.header}>
+      <LinearGradient colors={[PRIMARY, '#3B82F6']} style={styles.header}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => {
+            if (fromSubmission) {
+              router.replace('/home'); // Go to home if from submission
+            } else {
+              router.back(); // Normal back if accessed directly
+            }
+          }}
           style={styles.backButton}
           activeOpacity={0.8}
         >
-          <Ionicons name="chevron-back" size={24} color={TEXT_COLOR} />
+          <Ionicons name="arrow-back" size={20} color="#fff" />
         </TouchableOpacity>
-        <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Semak Status Aduan</Text>
-          <Text style={styles.headerSubtitle}>
-            Masukkan e-mel dan nombor tiket untuk melihat kemaskini.
-          </Text>
-        </View>
-        <View style={styles.headerRightSpacer} />
+
+        <Text style={styles.headerTitle}>Semak Status Aduan</Text>
+
+        <View style={{ width: 40 }} />
+      </LinearGradient>
+
+      {/* Subtitle (outside header) */}
+      <View style={styles.subtitleContainer}>
+        <Text style={styles.pageSubtitle}>
+          Masukkan e-mel dan nombor tiket untuk melihat kemaskini terkini.
+        </Text>
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
@@ -147,7 +172,7 @@ export default function SemakAduanScreen() {
               mode="outlined"
               value={email}
               onChangeText={setEmail}
-              placeholder="nama@polimas.edu.my"
+              placeholder="Masukkan alamat e-mel"
               keyboardType="email-address"
               autoCapitalize="none"
               style={styles.input}
@@ -254,33 +279,37 @@ const styles = StyleSheet.create({
     backgroundColor: BACKGROUND,
   },
   header: {
+    paddingHorizontal: 24,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E5E7EB',
+    justifyContent: 'space-between',
   },
   backButton: {
-    marginRight: 12,
-  },
-  headerTextContainer: {
-    flex: 1,
+    width: 40,
+    height: 40,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 22,
+    color: '#fff',
+    fontSize: 20,
     fontWeight: '700',
-    color: TEXT_COLOR,
   },
   headerSubtitle: {
     marginTop: 2,
     fontSize: 13,
-    color: '#6B7280',
+    color: '#FDECDC',
   },
-  headerRightSpacer: {
-    width: 36,
+  subtitleContainer: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+  },
+  pageSubtitle: {
+    fontSize: 14,
+    color: MUTED,
   },
   content: {
     flex: 1,

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Checkbox, Text, TextInput } from 'react-native-paper';
+import { api } from '@/config/api';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';
@@ -16,13 +17,15 @@ const UNITS = [
   'UPS', 'USKK', 'USTM'
 ];
 
-interface Props {
-  userInfo: { nama: string; emel: string; noTelefon: string };
-  onBack: () => void;
-  onSubmit: (data: any) => void;
-}
+export default function CIDOSForm() {
+  const params = useLocalSearchParams();
 
-export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
+  const userInfo = {
+    nama: params.nama as string,
+    emel: params.emel as string,
+    noTelefon: params.noTelefon as string,
+  };
+
   const [formData, setFormData] = useState({
     nomorMatrik: '',
     nomorKadPengenalan: '',
@@ -37,41 +40,92 @@ export default function CIDOSForm({ userInfo, onBack, onSubmit }: Props) {
     keteranganAduan: '',
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // Validate required fields
     if (!formData.nomorMatrik || !formData.nomorKadPengenalan || !formData.kelas || !formData.intake || !formData.semester || !formData.unit || !formData.kategoriPengguna || !formData.keteranganAduan) {
       Alert.alert('Ralat', 'Sila lengkapkan semua ruangan yang bertanda *');
       return;
     }
 
-    const completeData = { ...userInfo, ...formData };
-    
     // Generate ticket number (timestamp-based)
     const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
-    
-    console.log('Data dihantar:', completeData);
-    console.log('Ticket Number:', ticketNumber);
-    
-    // Show success with ticket number
-    Alert.alert(
-      'Berjaya! 🎉',
-      `Aduan anda telah dihantar.\n\nNombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
-      [
-        {
-          text: 'Semak Aduan',
-          onPress: () => {
-            router.push({
-              pathname: '/semak-aduan',
-              params: { ticketNumber }
-            });
+    const descriptionLines = [
+      `No. Matrik: ${formData.nomorMatrik}`,
+      `No. Kad Pengenalan: ${formData.nomorKadPengenalan}`,
+      `Kelas: ${formData.kelas}`,
+      `Intake: ${formData.intake}`,
+      `Semester: ${formData.semester}`,
+      'Masalah CIDOS: ' + (formData.masalahCIDOS === 'lainLain' ? `Lain-lain - ${formData.lainLainKeterangan}` : formData.masalahCIDOS),
+      `Keterangan: ${formData.keteranganAduan}`,
+    ];
+
+    // Prepare data
+    const completeData = {
+      ticketNumber,
+      email: userInfo.emel,
+      name: userInfo.nama,
+      phone: userInfo.noTelefon,
+      category: 'CIDOS',
+      subcategory: '-',
+      kategoriPengguna: formData.kategoriPengguna,
+      unit: formData.unit,
+      location: formData.lokasiKerosakan || '',
+      description: descriptionLines.join('\n'),
+      status: 'Diterima',
+      dateSubmitted: new Date().toISOString(),
+      lastUpdate: new Date().toISOString(),
+    };
+
+    try {
+      // Submit to API
+      console.log('Sending to API:', completeData);
+      const result = await api.submitComplaint(completeData);
+      console.log('API Response:', result);
+      
+      // Show success
+      Alert.alert(
+        'Berjaya! 🎉',
+        `Aduan anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+        [
+          {
+              text: 'Semak Aduan',
+              onPress: () => {
+                // Clear form first
+                setFormData({
+                  nomorMatrik: '',
+                  nomorKadPengenalan: '',
+                  kelas: '',
+                  intake: '',
+                  semester: '',
+                  masalahCIDOS: '',
+                  lainLainKeterangan: '',
+                  unit: '',
+                  lokasiKerosakan: '',
+                  kategoriPengguna: '',
+                  keteranganAduan: '',
+                });
+                
+              // Navigate to semak aduan
+              router.push({
+                pathname: '/semak-aduan',
+                params: { 
+                  ticketNumber: ticketNumber,
+                  email: userInfo.emel,
+                  fromSubmission: 'true',
+                }
+              });
+            },
           },
-        },
-        {
-          text: 'OK',
-          onPress: () => router.replace('/home'),
-        },
-      ]
-    );
+          {
+            text: 'OK',
+            onPress: () => router.replace('/home'),
+          },
+        ]
+      );
+    } catch (error) {
+      console.error('Submit error:', error);
+      Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
+    }
   };
 
   const [showUnitDropdown, setShowUnitDropdown] = useState(false);

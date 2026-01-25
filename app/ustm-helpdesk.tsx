@@ -63,78 +63,210 @@ export default function USTMHelpdeskScreen() {
     return;
   }
 
+  const userInfo = {
+      nama: formData.nama,
+      emel: formData.emel,
+      noTelefon: formData.noTelefon,
+  };
+
   switch (formData.jenisAduan) {
     case 'capaian-rangkaian':
-      router.push('/forms/capaian-rangkaian');
+      router.push({
+        pathname: '/forms/capaian-rangkaian',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'cidos':
-      router.push('/forms/cidos');
+      router.push({
+        pathname: '/forms/cidos',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'daftar-wifi':
-      router.push('/forms/daftar-wifi');
+      router.push({
+        pathname: '/forms/daftar-wifi',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'emel-mygovuc':
-      router.push('/forms/emel-mygovuc');
+      router.push({
+        pathname: '/forms/emel-mygovuc',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'google-workspace':
-      router.push('/forms/google-workspace');
+      router.push({
+        pathname: '/forms/google-workspace',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'instalasi':
-      router.push('/forms/instalasi');
+      router.push({
+        pathname: '/forms/instalasi',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'hilang-peralatan':
-      router.push('/forms/hilang-peralatan');
+      router.push({
+        pathname: '/forms/hilang-peralatan',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'rosak-peralatan':
-      router.push('/forms/rosak-peralatan');
+      router.push({
+        pathname: '/forms/rosak-peralatan',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'web-polimas':
-      router.push('/forms/web-polimas');
+      router.push({
+        pathname: '/forms/web-polimas',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'msoffice-teams':
-      router.push('/forms/msoffice-teams');
+      router.push({
+        pathname: '/forms/msoffice-teams',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'mymohes':
-      router.push('/forms/mymohes');
+      router.push({
+        pathname: '/forms/mymohes',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'permohonan-username':
-      router.push('/forms/permohonan-username');
+      router.push({
+        pathname: '/forms/permohonan-username',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'pinjaman-peralatan':
-      router.push('/forms/pinjaman-peralatan');
+      router.push({
+        pathname: '/forms/pinjaman-peralatan',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'sistem-ebooking':
-      router.push('/forms/sistem-ebooking');
+      router.push({
+        pathname: '/forms/sistem-ebooking',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'sistem-ekehadiran':
-      router.push('/forms/sistem-ekehadiran');
+      router.push({
+        pathname: '/forms/sistem-ekehadiran',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'pengurusan-aset':
-      router.push('/forms/pengurusan-aset');
+      router.push({
+        pathname: '/forms/pengurusan-aset',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'sistem-spmp':
-      router.push('/forms/sistem-spmp');
+      router.push({
+        pathname: '/forms/sistem-spmp',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
 
     case 'lain-lain':
     default:
-      router.push('/forms/lain-lain-aduan');
+      router.push({
+        pathname: '/forms/lain-lain-aduan',
+        params: { 
+          nama: userInfo.nama,
+          emel: userInfo.emel,
+          noTelefon: userInfo.noTelefon,
+        }
+      });
       break;
   }
 };
@@ -577,7 +709,7 @@ const styles = StyleSheet.create({
   aduanText: {
     fontSize: 14,
     fontWeight: '600',
-    color: "##9CA3AF",
+    color: "#9CA3AF",
     flex: 1,
   },
   aduanTextSelected: {

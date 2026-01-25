@@ -76,13 +76,24 @@ export default function UPSLainLainForm() {
           `Aduan lain-lain kerosakan anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
           [
             {
-              text: 'Semak Aduan',
-              onPress: () => {
+                text: 'Semak Aduan',
+                onPress: () => {
+                  // Clear form first
+                  setFormData({
+                    unit: '',
+                    lokasiKerosakan: '',
+                    kategoriPengguna: '',
+                    jenisKerosakan: '',
+                    keteranganAduan: '',
+                  });
+                  
+                // Navigate to semak aduan
                 router.push({
                   pathname: '/semak-aduan-ups',
                   params: { 
                     ticketNumber: ticketNumber,
-                    email: userInfo.emel 
+                    email: userInfo.emel,
+                    fromSubmission: 'true',
                   }
                 });
               },

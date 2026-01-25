@@ -75,17 +75,28 @@ export default function UPSMekanikalForm() {
         `Aduan kerosakan mekanikal anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
         [
           {
-            text: 'Semak Aduan',
-            onPress: () => {
-              router.push({
-                pathname: '/semak-aduan-ups',
-                params: { 
-                  ticketNumber: ticketNumber,
-                  email: userInfo.emel 
-                }
-              });
-            },
-          },
+                      text: 'Semak Aduan',
+                      onPress: () => {
+                        // Clear form first
+                        setFormData({
+                          unit: '',
+                          lokasiKerosakan: '',
+                          kategoriPengguna: '',
+                          jenisMekanikal: '',
+                          keteranganAduan: '',
+                        });
+                        
+                      // Navigate to semak aduan
+                      router.push({
+                        pathname: '/semak-aduan-ups',
+                        params: { 
+                          ticketNumber: ticketNumber,
+                          email: userInfo.emel,
+                          fromSubmission: 'true',
+                        }
+                      });
+                    },
+                  },
           {
             text: 'OK',
             onPress: () => router.replace('/home'),

@@ -64,25 +64,36 @@ export default function UPSPerabotForm() {
       lastUpdate: new Date().toISOString(),
     };
       
-      try {
-        // Submit to API
-        console.log('Sending to API:', completeData);
-        const result = await api.submitComplaint(completeData);
-        console.log('API Response:', result);
-        
-        // Show success
-        Alert.alert(
-          'Berjaya! 🎉',
-          `Aduan kerosakan perabot anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
-          [
-            {
-              text: 'Semak Aduan',
-              onPress: () => {
+    try {
+      // Submit to API
+      console.log('Sending to API:', completeData);
+      const result = await api.submitComplaint(completeData);
+      console.log('API Response:', result);
+      
+      // Show success
+      Alert.alert(
+        'Berjaya! 🎉',
+        `Aduan kerosakan perabot anda telah dihantar.\n\n📋 Nombor Tiket: ${ticketNumber}\n\nSila simpan nombor tiket ini untuk menyemak status aduan anda.`,
+        [
+          {
+                text: 'Semak Aduan',
+                onPress: () => {
+                  // Clear form first
+                  setFormData({
+                    unit: '',
+                    lokasiKerosakan: '',
+                    kategoriPengguna: '',
+                    jenisPerabot: '',
+                    keteranganAduan: '',
+                  });
+                  
+                // Navigate to semak aduan
                 router.push({
                   pathname: '/semak-aduan-ups',
                   params: { 
                     ticketNumber: ticketNumber,
-                    email: userInfo.emel 
+                    email: userInfo.emel,
+                    fromSubmission: 'true',
                   }
                 });
               },

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -35,7 +36,7 @@ interface HelpdeskOption {
 /* ================= CONSTANTS ================= */
 
 const PRIMARY = '#D36B34';
-const BACKGROUND = '#F8F9FA';
+const BACKGROUND = '#F5F5F5';
 const TEXT_COLOR = '#1F2937';
 
 /* ================= DATA ================= */
@@ -170,95 +171,87 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <View style={styles.container}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.greetingText}>Selamat Kembali,</Text>
-              <Text style={styles.userNameText}>Pengguna POLIMAS</Text>
-            </View>
-
-            <View style={{ flexDirection: 'row' }}>
-              <TouchableOpacity 
-                style={styles.iconButton}
-                onPress={handleNotificationPress}
-              >
-                <Ionicons
-                  name="notifications-outline"
-                  size={22}
-                  color={TEXT_COLOR}
-                />
-                {unreadCount > 0 && (
-                  <View style={styles.notificationBadge}>
-                    <Text style={styles.notificationBadgeText}>
-                      {unreadCount > 9 ? '9+' : unreadCount}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-              
-              <TouchableOpacity 
-                style={styles.profilePlaceholder}
-                onPress={handleProfilePress}
-              >
-                <Ionicons
-                  name="person-outline"
-                  size={22}
-                  color={TEXT_COLOR}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Content */}
-          <ScrollView
-            style={{ flex: 1, paddingHorizontal: 24 }}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 24 }}
-          >
-            {/* Helpdesk */}
-            <Text style={styles.helpdeskTitle}>Pilih Helpdesk</Text>
-
-            <View style={styles.helpdeskGrid}>
-              {HELP_OPTIONS.map((option) => (
-                <TouchableOpacity
-                  key={option.id}
-                  style={styles.helpdeskCard}
-                  activeOpacity={0.9}
-                  onPress={() => handleHelpdeskPress(option)}
-                >
-                  <View style={styles.helpdeskCardInner}>
-                    <View style={styles.helpdeskIconBubble}>
-                      <Ionicons
-                        name={option.icon}
-                        size={24}
-                        color={PRIMARY}
-                      />
-                    </View>
-
-                    <Text style={styles.helpdeskCardTitle}>
-                      {option.title}
-                    </Text>
-
-                    <View style={styles.helpdeskArrowButton}>
-                      <Ionicons
-                        name="arrow-forward"
-                        size={18}
-                        color="#fff"
-                      />
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </ScrollView>
+  <SafeAreaView style={styles.safeArea}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
+        <View>
+          <Text style={styles.greetingText}>Selamat Kembali,</Text>
+          <Text style={styles.userNameText}>Pengguna POLIMAS</Text>
         </View>
-      </KeyboardAvoidingView>
+
+        <View style={{ flexDirection: 'row' }}>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={handleNotificationPress}
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={22}
+              color={TEXT_COLOR}
+            />
+            {unreadCount > 0 && (
+              <View style={styles.notificationBadge}>
+                <Text style={styles.notificationBadgeText}>
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.profilePlaceholder}
+            onPress={handleProfilePress}
+          >
+            <Ionicons name="person-outline" size={22} color={TEXT_COLOR} />
+          </TouchableOpacity>
+        </View>
+      </LinearGradient>
+
+      {/* Content */}
+      <ScrollView
+        style={{ flex: 1, paddingHorizontal: 24 }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
+        <Text style={styles.helpdeskTitle}>Pilih Helpdesk</Text>
+
+        <View style={styles.helpdeskGrid}>
+          {HELP_OPTIONS.map((option) => (
+            <TouchableOpacity
+              key={option.id}
+              style={styles.helpdeskCard}
+              activeOpacity={0.9}
+              onPress={() => handleHelpdeskPress(option)}
+            >
+              <View style={styles.helpdeskCardInner}>
+                <View style={styles.helpdeskIconBubble}>
+                  <Ionicons
+                    name={option.icon}
+                    size={24}
+                    color={PRIMARY}
+                  />
+                </View>
+
+                <Text style={styles.helpdeskCardTitle}>
+                  {option.title}
+                </Text>
+
+                <View style={styles.helpdeskArrowButton}>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={18}
+                    color="#fff"
+                  />
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
 
       {/* Notifications Modal */}
       <Modal
@@ -357,8 +350,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
 
-  greetingText: { fontSize: 14, color: '#6B7280' },
-  userNameText: { fontSize: 24, fontWeight: '800', color: TEXT_COLOR },
+  greetingText: { fontSize: 14, color: '#F8F9FA' },
+  userNameText: { fontSize: 24, fontWeight: '800', color: '#F8F9FA' },
 
   iconButton: {
     width: 40,

@@ -72,15 +72,25 @@ export default function UPSKebersihanForm() {
           {
             text: 'Semak Aduan',
             onPress: () => {
-              router.push({
-                pathname: '/semak-aduan-ups',
-                params: { 
-                  ticketNumber: ticketNumber,
-                  email: userInfo.emel 
-                }
+              // Clear form first
+              setFormData({
+                unit: '',
+                lokasiKerosakan: '',
+                kategoriPengguna: '',
+                keteranganAduan: '',
               });
-            },
+              
+            // Navigate to semak aduan
+            router.push({
+              pathname: '/semak-aduan-ups',
+              params: { 
+                ticketNumber: ticketNumber,
+                email: userInfo.emel,
+                fromSubmission: 'true',
+              }
+            });
           },
+        },
           {
             text: 'OK',
             onPress: () => router.replace('/home'),
