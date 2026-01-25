@@ -74,8 +74,9 @@ export default function SoalSelidikApp() {
   });
 
   // Dropdown states
-  const [programMenuVisible, setProgramMenuVisible] = useState(false);
-  const [jabatanMenuVisible, setJabatanMenuVisible] = useState(false);
+  const [showProgramDropdown, setShowProgramDropdown] = useState(false);
+  const [showJabatanDropdown, setShowJabatanDropdown] = useState(false);
+  const [showLibraryJabatanDropdown, setShowLibraryJabatanDropdown] = useState(false);
 
   const programs = [
     'Majlis Konvokesyen',
@@ -116,6 +117,22 @@ export default function SoalSelidikApp() {
       setCurrentPage('identification');
     } else {
       setCurrentPage('survey');
+    }
+  };
+
+  const handleBack = () => {
+    if (currentPage === 'survey') {
+      if (selectedSurvey === 'USTM') {
+        setCurrentPage('identification');
+      } else {
+        setCurrentPage('menu');
+      }
+    } 
+    else if (currentPage === 'identification') {
+      setCurrentPage('menu');
+    }
+    else {
+      router.back();
     }
   };
 
@@ -286,19 +303,16 @@ export default function SoalSelidikApp() {
 
   if (currentPage === 'identification') {
     return (
-      <View style={styles.container}>
-        <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
-            <TouchableOpacity
-                style={styles.backButton}
-                onPress={() => setCurrentPage('menu')}
-            >
-                <Ionicons name="arrow-back" size={20} color="#fff" />
+      <SafeAreaView style={styles.container}>
+          <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setCurrentPage('menu')}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
             </TouchableOpacity>
-
-            <Text style={styles.headerTitle}>Borang Soal Selidik USTM</Text>
-
-            <View style={{ width: 40 }} />
-        </LinearGradient>
+  
+              <Text style={styles.headerTitle}>Soal Selidik</Text>
+  
+              <View style={{ width: 40 }} />
+          </LinearGradient>
         
         <ScrollView style={styles.content}>
           <Card style={styles.identificationCard}>
@@ -339,25 +353,22 @@ export default function SoalSelidikApp() {
             </Card.Content>
           </Card>
         </ScrollView>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (currentPage === 'survey' && selectedSurvey === 'LIBRARY') {
     return (
-      <View style={styles.container}>
-        <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
-            <TouchableOpacity
-                style={styles.backButton}
-                onPress={() => setCurrentPage('menu')}
-            >
-                <Ionicons name="arrow-back" size={20} color="#fff" />
+      <SafeAreaView style={styles.container}>
+          <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setCurrentPage('menu')}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
             </TouchableOpacity>
-
-            <Text style={styles.headerTitle}>Borang Soal Selidik LIBRARY</Text>
-
-            <View style={{ width: 40 }} />
-        </LinearGradient>
+  
+              <Text style={styles.headerTitle}>Soal Selidik</Text>
+  
+              <View style={{ width: 40 }} />
+          </LinearGradient>
         
         <ScrollView style={styles.content}>
           <Card style={styles.surveyIntroCard}>
@@ -376,33 +387,34 @@ export default function SoalSelidikApp() {
 
           <Card style={styles.formCard}>
             <Card.Content>
+              {/* JABATAN DROPDOWN - UPDATED */}
               <Text style={styles.inputLabel}>JABATAN/UNIT *</Text>
-              <Menu
-                visible={jabatanMenuVisible}
-                onDismiss={() => setJabatanMenuVisible(false)}
-                anchor={
-                  <Button
-                    mode="outlined"
-                    onPress={() => setJabatanMenuVisible(true)}
-                    style={styles.dropdownButton}
-                    contentStyle={styles.dropdownContent}
-                    textColor="#1F2937"
-                  >
-                    {libraryResponses.jabatanUnit || 'SILA PILIH JABATAN'}
-                  </Button>
-                }
+              <TouchableOpacity
+                style={styles.dropdown}
+                onPress={() => setShowLibraryJabatanDropdown(!showLibraryJabatanDropdown)}
               >
-                {jabatanList.map((jab) => (
-                  <Menu.Item
-                    key={jab}
-                    onPress={() => {
-                      handleLibraryResponseChange('jabatanUnit', jab);
-                      setJabatanMenuVisible(false);
-                    }}
-                    title={jab}
-                  />
-                ))}
-              </Menu>
+                <Text style={libraryResponses.jabatanUnit ? styles.dropdownText : styles.dropdownPlaceholder}>
+                  {libraryResponses.jabatanUnit || 'SILA PILIH JABATAN'}
+                </Text>
+                <Ionicons name="chevron-down" size={20} color="#6B7280" />
+              </TouchableOpacity>
+
+              {showLibraryJabatanDropdown && (
+                <ScrollView style={styles.dropdownMenu} nestedScrollEnabled={true}>
+                  {jabatanList.map((jab) => (
+                    <TouchableOpacity
+                      key={jab}
+                      style={styles.dropdownItem}
+                      onPress={() => {
+                        handleLibraryResponseChange('jabatanUnit', jab);
+                        setShowLibraryJabatanDropdown(false);
+                      }}
+                    >
+                      <Text style={styles.dropdownItemText}>{jab}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
 
               <Text style={[styles.inputLabel, { marginTop: 16 }]}>Tarikh *</Text>
               <TextInput
@@ -572,27 +584,23 @@ export default function SoalSelidikApp() {
             </Button>
           </View>
         </ScrollView>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (currentPage === 'survey' && selectedSurvey === 'UIDM') {
     return (
-      <View style={styles.container}>
-        <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
-            <TouchableOpacity
-                style={styles.backButton}
-                onPress={() => setCurrentPage('menu')}
-            >
-                <Ionicons name="arrow-back" size={20} color="#fff" />
+      <SafeAreaView style={styles.container}>
+          <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setCurrentPage('menu')}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
             </TouchableOpacity>
+  
+              <Text style={styles.headerTitle}>Soal Selidik</Text>
+  
+              <View style={{ width: 40 }} />
+          </LinearGradient>
 
-            <Text style={styles.headerTitle}>Borang Soal Selidik UIDM</Text>
-
-            <View style={{ width: 40 }} />
-        </LinearGradient>
-
-        
         <ScrollView style={styles.content}>
           <Card style={styles.surveyIntroCard}>
             <Card.Content>
@@ -613,33 +621,34 @@ export default function SoalSelidikApp() {
 
           <Card style={styles.formCard}>
             <Card.Content>
+              {/* PROGRAM DROPDOWN - UPDATED */}
               <Text style={styles.inputLabel}>Program / Aktiviti *</Text>
-              <Menu
-                visible={programMenuVisible}
-                onDismiss={() => setProgramMenuVisible(false)}
-                anchor={
-                  <Button
-                    mode="outlined"
-                    onPress={() => setProgramMenuVisible(true)}
-                    style={styles.dropdownButton}
-                    contentStyle={styles.dropdownContent}
-                    textColor="#1F2937"
-                  >
-                    {uidmResponses.program || 'Sila Pilih Nama Program'}
-                  </Button>
-                }
+              <TouchableOpacity
+                style={styles.dropdown}
+                onPress={() => setShowProgramDropdown(!showProgramDropdown)}
               >
-                {programs.map((prog) => (
-                  <Menu.Item
-                    key={prog}
-                    onPress={() => {
-                      handleUidmResponseChange('program', prog);
-                      setProgramMenuVisible(false);
-                    }}
-                    title={prog}
-                  />
-                ))}
-              </Menu>
+                <Text style={uidmResponses.program ? styles.dropdownText : styles.dropdownPlaceholder}>
+                  {uidmResponses.program || 'Sila Pilih Nama Program'}
+                </Text>
+                <Ionicons name="chevron-down" size={20} color="#6B7280" />
+              </TouchableOpacity>
+
+              {showProgramDropdown && (
+                <ScrollView style={styles.dropdownMenu} nestedScrollEnabled={true}>
+                  {programs.map((prog) => (
+                    <TouchableOpacity
+                      key={prog}
+                      style={styles.dropdownItem}
+                      onPress={() => {
+                        handleUidmResponseChange('program', prog);
+                        setShowProgramDropdown(false);
+                      }}
+                    >
+                      <Text style={styles.dropdownItemText}>{prog}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
 
               <Text style={[styles.inputLabel, { marginTop: 16 }]}>Tarikh *</Text>
               <TextInput
@@ -653,33 +662,34 @@ export default function SoalSelidikApp() {
                 activeOutlineColor={PRIMARY}
               />
 
+              {/* JABATAN DROPDOWN - UPDATED */}
               <Text style={[styles.inputLabel, { marginTop: 16 }]}>Jabatan / Unit *</Text>
-              <Menu
-                visible={jabatanMenuVisible}
-                onDismiss={() => setJabatanMenuVisible(false)}
-                anchor={
-                  <Button
-                    mode="outlined"
-                    onPress={() => setJabatanMenuVisible(true)}
-                    style={styles.dropdownButton}
-                    contentStyle={styles.dropdownContent}
-                    textColor="#1F2937"
-                  >
-                    {uidmResponses.jabatanUnit || 'Sila Pilih Jabatan'}
-                  </Button>
-                }
+              <TouchableOpacity
+                style={styles.dropdown}
+                onPress={() => setShowJabatanDropdown(!showJabatanDropdown)}
               >
-                {jabatanList.map((jab) => (
-                  <Menu.Item
-                    key={jab}
-                    onPress={() => {
-                      handleUidmResponseChange('jabatanUnit', jab);
-                      setJabatanMenuVisible(false);
-                    }}
-                    title={jab}
-                  />
-                ))}
-              </Menu>
+                <Text style={uidmResponses.jabatanUnit ? styles.dropdownText : styles.dropdownPlaceholder}>
+                  {uidmResponses.jabatanUnit || 'Sila Pilih Jabatan'}
+                </Text>
+                <Ionicons name="chevron-down" size={20} color="#6B7280" />
+              </TouchableOpacity>
+
+              {showJabatanDropdown && (
+                <ScrollView style={styles.dropdownMenu} nestedScrollEnabled={true}>
+                  {jabatanList.map((jab) => (
+                    <TouchableOpacity
+                      key={jab}
+                      style={styles.dropdownItem}
+                      onPress={() => {
+                        handleUidmResponseChange('jabatanUnit', jab);
+                        setShowJabatanDropdown(false);
+                      }}
+                    >
+                      <Text style={styles.dropdownItemText}>{jab}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
 
               <Text style={[styles.inputLabel, { marginTop: 16 }]}>Taraf Jawatan *</Text>
               <RadioButton.Group
@@ -833,25 +843,22 @@ export default function SoalSelidikApp() {
             </Button>
           </View>
         </ScrollView>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (currentPage === 'survey') {
     return (
-      <View style={styles.container}>
-        <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
-            <TouchableOpacity
-                style={styles.backButton}
-                onPress={() => setCurrentPage('identification')}
-            >
-                <Ionicons name="arrow-back" size={20} color="#fff" />
+      <SafeAreaView style={styles.container}>
+          <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setCurrentPage('identification')}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
             </TouchableOpacity>
-
-            <Text style={styles.headerTitle}>Borang Soal Selidik USTM</Text>
-
-            <View style={{ width: 40 }} />
-            </LinearGradient>
+  
+              <Text style={styles.headerTitle}>Soal Selidik</Text>
+  
+              <View style={{ width: 40 }} />
+          </LinearGradient>
         
         <ScrollView style={styles.content}>
           <Card style={styles.surveyIntroCard}>
@@ -1031,7 +1038,7 @@ export default function SoalSelidikApp() {
             </Button>
           </View>
         </ScrollView>
-      </View>
+      </SafeAreaView>
     );
   }
 }
@@ -1210,12 +1217,50 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     backgroundColor: 'white',
   },
-  dropdownButton: {
-    justifyContent: 'flex-start',
+  dropdown: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderWidth: 1,
     borderColor: '#E5E7EB',
+    borderRadius: 8,
+    padding: 16,
+    backgroundColor: '#fff',
+    marginBottom: 8,
+  },
+  dropdownText: {
+    fontSize: 14,
+    color: '#1F2937',
+  },
+  dropdownPlaceholder: {
+    fontSize: 14,
+    color: '#9CA3AF',
+  },
+  dropdownMenu: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginTop: 8,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    maxHeight: 200,
+  },
+  dropdownItem: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  dropdownItemText: {
+  fontSize: 14,
+  color: '#1F2937',
+  },
+  // END DROPDOWN STYLES
+  dropdownButton: {
+  justifyContent: 'flex-start',
+  borderColor: '#E5E7EB',
   },
   dropdownContent: {
-    justifyContent: 'flex-start',
+  justifyContent: 'flex-start',
   },
   radioRow: {
     flexDirection: 'row',
