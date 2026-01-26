@@ -6,12 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/context/AuthContext';
+import { api } from '@/config/api';
 
 const PRIMARY = '#D36B34';
 const MUTED = '#6B7280';
 const BACKGROUND = '#F8F9FA';
 const TEXT_COLOR = '#1F2937';
-const API_URL = 'https://6970497f78fec16a63fd4971.mockapi.io/complaints';
+const API_URL = 'https://6970497f78fec16a63fd4971.mockapi.io/complaints-ustm';
 
 export default function SemakAduanScreen() {
   const { user } = useAuth();
@@ -30,57 +31,44 @@ export default function SemakAduanScreen() {
   }, [user]);
 
   const handleSearch = async () => {
-    if (!email) {
-      Alert.alert('Ralat', 'Sila masukkan alamat e-mel');
-      return;
-    }
+  if (!email) {
+    Alert.alert('Ralat', 'Sila masukkan alamat e-mel');
+    return;
+  }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      Alert.alert('Ralat', 'Sila masukkan alamat e-mel yang sah');
-      return;
-    }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    Alert.alert('Ralat', 'Sila masukkan alamat e-mel yang sah');
+    return;
+  }
 
-    setLoading(true);
-    setHasSearched(true);
+  setLoading(true);
+  setHasSearched(true);
 
-    try {
-      const response = await fetch(API_URL);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch');
-      }
-      
-      const allComplaints = await response.json();
-      console.log(`Searching for email: ${email}`);
-      console.log(`Total complaints in database: ${allComplaints.length}`);
-      
-      // Find all complaints for this email
-      const userComplaints = allComplaints.filter((c: any) => 
-        c.email.toLowerCase().trim() === email.toLowerCase().trim()
+  try {
+    // Use the API method instead of direct fetch
+    const userComplaints = await api.getComplaintsByEmail(email, 'USTM');
+    
+    // Sort by date (newest first)
+    userComplaints.sort((a: any, b: any) => 
+      new Date(b.dateSubmitted).getTime() - new Date(a.dateSubmitted).getTime()
+    );
+    
+    setLoading(false);
+    setComplaints(userComplaints);
+    
+    if (userComplaints.length === 0) {
+      Alert.alert(
+        'Tidak Dijumpai',
+        `Tiada aduan USTM ditemui untuk e-mel: ${email}\n\nSila pastikan e-mel adalah tepat.`
       );
-      
-      // Sort by date (newest first)
-      userComplaints.sort((a: any, b: any) => 
-        new Date(b.dateSubmitted).getTime() - new Date(a.dateSubmitted).getTime()
-      );
-      
-      setLoading(false);
-      setComplaints(userComplaints);
-      
-      if (userComplaints.length === 0) {
-        Alert.alert(
-          'Tidak Dijumpai',
-          `Tiada aduan ditemui untuk e-mel: ${email}\n\nSila pastikan e-mel adalah tepat.`
-        );
-      }
-    } catch (error) {
-      setLoading(false);
-      console.error('Search error:', error);
-      Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
     }
-  };
+  } catch (error) {
+    setLoading(false);
+    console.error('Search error:', error);
+    Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
+  }
+};
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

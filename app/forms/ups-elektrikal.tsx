@@ -83,7 +83,7 @@ export default function UPSElektrikalForm() {
   try {
     // Submit to MockAPI
     console.log('Sending to API:', completeData);
-    const result = await api.submitComplaint(completeData);
+    const result = await api.submitUPSComplaint(completeData);
     console.log('API Response:', result);
     
     // Show success

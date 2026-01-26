@@ -5,6 +5,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '@/context/AuthContext';
+import { api } from '@/config/api';
 
 const PRIMARY = '#2563EB';
 const MUTED = '#6B7280';
@@ -13,155 +15,121 @@ const TEXT_COLOR = '#1F2937';
 const API_URL = 'https://6970497f78fec16a63fd4971.mockapi.io/complaints';
 
 export default function SemakAduanScreen() {
+  const { user } = useAuth();
   const params = useLocalSearchParams();
-  const fromSubmission = params.fromSubmission === 'true';
-  const [email, setEmail] = useState('');
-  const [nomborTiket, setNomborTiket] = useState('');
+  
+  const [email, setEmail] = useState(user?.email || '');
+  const [complaints, setComplaints] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  // Auto-fill if coming from submission
+  // Auto-search if user is logged in
   useEffect(() => {
-    if (params.ticketNumber) {
-      setNomborTiket(params.ticketNumber as string);
+    if (user && !hasSearched) {
+      handleSearch();
     }
-    if (params.email) {
-      setEmail(params.email as string);
-    }
-  }, [params]);
+  }, [user]);
 
-  // Handle Android back button - go to home if from submission
-  useEffect(() => {
-    if (fromSubmission) {
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-        router.replace('/home');
-        return true; // Prevent default back behavior
-      });
-      
-      return () => backHandler.remove();
-    }
-  }, [fromSubmission]);
+const handleSearch = async () => {
+  if (!email) {
+    Alert.alert('Ralat', 'Sila masukkan alamat e-mel');
+    return;
+  }
 
-  const handleCheck = async () => {
-    if (!email || !nomborTiket) {
-      Alert.alert('Ralat', 'Sila isi semua medan yang diperlukan');
-      return;
-    }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    Alert.alert('Ralat', 'Sila masukkan alamat e-mel yang sah');
+    return;
+  }
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      Alert.alert('Ralat', 'Sila masukkan alamat e-mel yang sah');
-      return;
-    }
+  setLoading(true);
+  setHasSearched(true);
 
-    // Validate ticket number (5 digits)
-    if (!/^\d{5}$/.test(nomborTiket)) {
-      Alert.alert('Ralat', 'Nombor tiket mestilah 5 digit');
-      return;
-    }
-
-    setLoading(true);
+  try {
+    // Use the API method for UPS complaints
+    const userComplaints = await api.getUPSComplaintsByEmail(email);
     
-    try {
-      // Fetch all complaints from API
-      const response = await fetch(API_URL);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch');
-      }
-      
-      const complaints = await response.json();
-      console.log(`Checking ticket: ${nomborTiket} for email: ${email}`);
-      console.log(`Total complaints in database: ${complaints.length}`);
-      
-      // Find matching complaint (case-insensitive email)
-      const complaint = complaints.find((c: any) => 
-        c.ticketNumber === nomborTiket && 
-        c.email.toLowerCase().trim() === email.toLowerCase().trim()
-      );
-      
-      setLoading(false);
-      
-      if (!complaint) {
-        Alert.alert(
-          'Tidak Dijumpai',
-          `Tiada aduan ditemui.\n\nNombor Tiket: ${nomborTiket}\nE-mel: ${email}\n\nSila pastikan maklumat adalah tepat.`
-        );
-        return;
-      }
-
-      // Format dates
-      const submittedDate = new Date(complaint.dateSubmitted);
-      const updatedDate = new Date(complaint.lastUpdate);
-      
-      // Check if subcategory should be shown
-      const showSubcategory = complaint.subcategory && complaint.subcategory !== '-';
-      
-      // Show complaint details
+    // Sort by date (newest first)
+    userComplaints.sort((a: any, b: any) => 
+      new Date(b.dateSubmitted).getTime() - new Date(a.dateSubmitted).getTime()
+    );
+    
+    setLoading(false);
+    setComplaints(userComplaints);
+    
+    if (userComplaints.length === 0) {
       Alert.alert(
-        'Maklumat Aduan',
-        `Nombor Tiket: ${complaint.ticketNumber}\n\n` +
-        `Nama: ${complaint.name}\n` +
-        `E-mel: ${complaint.email}\n` +
-        `Telefon: ${complaint.phone}\n\n` +
-        `Kategori: ${complaint.category}\n` +
-        (showSubcategory ? `Jenis Kerosakan: ${complaint.subcategory}\n` : '') +
-        `Unit: ${complaint.unit}\n` +
-        `Lokasi: ${complaint.location || '-'}\n\n` +
-        `Keterangan: ${complaint.description}\n\n` +
-        `Status: ${complaint.status}\n\n` +
-        `Tarikh Hantar: ${submittedDate.toLocaleDateString('ms-MY', { 
-          day: 'numeric', 
-          month: 'short', 
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        })}\n` +
-        `Kemaskini Terakhir: ${updatedDate.toLocaleDateString('ms-MY', { 
-          day: 'numeric', 
-          month: 'short', 
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        })}`,
-        [{ text: 'OK' }]
+        'Tidak Dijumpai',
+        `Tiada aduan UPS ditemui untuk e-mel: ${email}\n\nSila pastikan e-mel adalah tepat.`
       );
-    } catch (error) {
-      setLoading(false);
-      console.error('Check error:', error);
-      Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
     }
+  } catch (error) {
+    setLoading(false);
+    console.error('Search error:', error);
+    Alert.alert('Ralat', 'Gagal menyemak aduan. Sila cuba lagi.');
+  }
+};
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('ms-MY', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'diterima':
+        return '#22C55E';
+      case 'dalam proses':
+        return '#F59E0B';
+      case 'selesai':
+        return '#3B82F6';
+      default:
+        return '#6B7280';
+    }
+  };
+
+  const showComplaintDetails = (complaint: any) => {
+    const showSubcategory = complaint.subcategory && complaint.subcategory !== '-';
+    
+    Alert.alert(
+      'Maklumat Aduan',
+      `Nombor Tiket: ${complaint.ticketNumber}\n\n` +
+      `Nama: ${complaint.name}\n` +
+      `E-mel: ${complaint.email}\n` +
+      `Telefon: ${complaint.phone}\n\n` +
+      `Kategori: ${complaint.category}\n` +
+      (showSubcategory ? `Jenis Kerosakan: ${complaint.subcategory}\n` : '') +
+      `Unit: ${complaint.unit}\n` +
+      `Lokasi: ${complaint.location || '-'}\n\n` +
+      `Keterangan: ${complaint.description}\n\n` +
+      `Status: ${complaint.status}\n\n` +
+      `Tarikh Hantar: ${formatDate(complaint.dateSubmitted)}\n` +
+      `Kemaskini Terakhir: ${formatDate(complaint.lastUpdate)}`,
+      [{ text: 'OK' }]
+    );
   };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Header */}
-      <LinearGradient colors={[PRIMARY, '#3B82F6']} style={styles.header}>
-        <TouchableOpacity
-          onPress={() => {
-            if (fromSubmission) {
-              router.replace('/home'); // Go to home if from submission
-            } else {
-              router.back(); // Normal back if accessed directly
-            }
-          }}
-          style={styles.backButton}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="arrow-back" size={20} color="#fff" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>Semak Status Aduan</Text>
-
-        <View style={{ width: 40 }} />
-      </LinearGradient>
-
-      {/* Subtitle (outside header) */}
-      <View style={styles.subtitleContainer}>
-        <Text style={styles.pageSubtitle}>
-          Masukkan e-mel dan nombor tiket untuk melihat kemaskini terkini.
-        </Text>
-      </View>
+          <LinearGradient colors={[PRIMARY, '#3B82F6']} style={styles.header}>
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={styles.backButton}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="arrow-back" size={20} color="#fff" />
+            </TouchableOpacity>
+    
+            <Text style={styles.headerTitle}>Semak Status Aduan</Text>
+    
+            <View style={{ width: 40 }} />
+          </LinearGradient>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
         <View style={styles.formCard}>
@@ -181,38 +149,68 @@ export default function SemakAduanScreen() {
             />
           </View>
 
-          {/* Ticket Number Field */}
-          <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Nombor Tiket *</Text>
-            <TextInput
-              mode="outlined"
-              value={nomborTiket}
-              onChangeText={setNomborTiket}
-              placeholder="12345"
-              keyboardType="numeric"
-              maxLength={5}
-              style={styles.input}
-              outlineColor="#E5E7EB"
-              activeOutlineColor={PRIMARY}
-            />
-            <Text style={styles.helperText}>
-              Nombor tiket 5 digit dihantar ke e-mel anda selepas aduan dibuat
-            </Text>
-          </View>
-
           {/* Action Button */}
           <TouchableOpacity
             style={styles.checkButton}
-            onPress={handleCheck}
+            onPress={handleSearch}
             disabled={loading}
             activeOpacity={0.9}
           >
             <Ionicons name="search-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
             <Text style={styles.checkButtonText}>
-              {loading ? 'Menyemak...' : 'Semak Aduan'}
+              {loading ? 'Mencari...' : 'Cari Aduan'}
             </Text>
           </TouchableOpacity>
         </View>
+
+        {/* Results */}
+        {hasSearched && !loading && (
+          <View style={styles.resultsContainer}>
+            <Text style={styles.resultsTitle}>
+              {complaints.length} Aduan Dijumpai
+            </Text>
+
+            {complaints.map((complaint) => (
+              <TouchableOpacity
+                key={complaint.id}
+                style={styles.complaintCard}
+                onPress={() => showComplaintDetails(complaint)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.complaintHeader}>
+                  <View>
+                    <Text style={styles.ticketNumber}>#{complaint.ticketNumber}</Text>
+                    <Text style={styles.category}>{complaint.category}</Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      { backgroundColor: getStatusColor(complaint.status) + '20' },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.statusText,
+                        { color: getStatusColor(complaint.status) },
+                      ]}
+                    >
+                      {complaint.status}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.description} numberOfLines={2}>
+                  {complaint.description}
+                </Text>
+
+                <View style={styles.complaintFooter}>
+                  <Text style={styles.date}>{formatDate(complaint.dateSubmitted)}</Text>
+                  <Ionicons name="chevron-forward" size={20} color={MUTED} />
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         {/* Info Card */}
         <View style={styles.infoCard}>
@@ -237,35 +235,6 @@ export default function SemakAduanScreen() {
             <Text style={styles.infoText}>
               Anda akan menerima notifikasi e-mel untuk setiap kemaskini
             </Text>
-          </View>
-        </View>
-
-        {/* Status Guide */}
-        <View style={styles.statusGuide}>
-          <Text style={styles.statusGuideTitle}>Status Aduan</Text>
-          
-          <View style={styles.statusItem}>
-            <View style={[styles.statusDot, { backgroundColor: '#22C55E' }]} />
-            <View style={styles.statusContent}>
-              <Text style={styles.statusName}>Diterima</Text>
-              <Text style={styles.statusDesc}>Aduan telah diterima dan didaftarkan</Text>
-            </View>
-          </View>
-
-          <View style={styles.statusItem}>
-            <View style={[styles.statusDot, { backgroundColor: '#F59E0B' }]} />
-            <View style={styles.statusContent}>
-              <Text style={styles.statusName}>Dalam Proses</Text>
-              <Text style={styles.statusDesc}>Sedang diproses oleh pasukan teknikal</Text>
-            </View>
-          </View>
-
-          <View style={styles.statusItem}>
-            <View style={[styles.statusDot, { backgroundColor: '#3B82F6' }]} />
-            <View style={styles.statusContent}>
-              <Text style={styles.statusName}>Selesai</Text>
-              <Text style={styles.statusDesc}>Aduan telah diselesaikan</Text>
-            </View>
           </View>
         </View>
       </ScrollView>
@@ -297,19 +266,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 20,
     fontWeight: '700',
-  },
-  headerSubtitle: {
-    marginTop: 2,
-    fontSize: 13,
-    color: '#FDECDC',
-  },
-  subtitleContainer: {
-    paddingHorizontal: 24,
-    paddingTop: 16,
-  },
-  pageSubtitle: {
-    fontSize: 14,
-    color: MUTED,
   },
   content: {
     flex: 1,
@@ -365,6 +321,66 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#FFFFFF',
+  },
+  resultsContainer: {
+    marginTop: 24,
+  },
+  resultsTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: TEXT_COLOR,
+    marginBottom: 16,
+  },
+  complaintCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+  },
+  complaintHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  ticketNumber: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: TEXT_COLOR,
+    marginBottom: 4,
+  },
+  category: {
+    fontSize: 13,
+    color: MUTED,
+  },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  description: {
+    fontSize: 14,
+    color: '#4B5563',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  complaintFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  date: {
+    fontSize: 12,
+    color: MUTED,
   },
   infoCard: {
     backgroundColor: '#FFFBEB',

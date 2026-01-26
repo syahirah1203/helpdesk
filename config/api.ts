@@ -1,60 +1,57 @@
-// utils/api.ts
 const API_BASE_URL = 'https://6970497f78fec16a63fd4971.mockapi.io';
 
 export const api = {
-  // Submit new complaint
+  // USTM Complaints
   submitComplaint: async (data: any) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/complaints`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to submit');
-      }
-      
-      return await response.json();
-    } catch (error) {
-      console.error('Submit error:', error);
-      throw error;
-    }
+    const response = await fetch(`${API_BASE_URL}/complaints-ustm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, department: 'USTM' }), // Add department field
+    });
+    return response.json();
   },
 
-  // Get complaint by ticket number and email
-  getComplaint: async (ticketNumber: string, email: string) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/complaints`);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch');
-      }
-      
-      const complaints = await response.json();
-      
-      // Find matching complaint
-      return complaints.find(
-        (c: any) => 
-          c.ticketNumber === ticketNumber && 
-          c.email.toLowerCase() === email.toLowerCase()
-      );
-    } catch (error) {
-      console.error('Get complaint error:', error);
-      throw error;
-    }
+  getComplaintsByEmail: async (email: string, department: string = 'USTM') => {
+    const response = await fetch(`${API_BASE_URL}/complaints-ustm`);
+    const complaints = await response.json();
+    return complaints.filter((c: any) => 
+      c.email.toLowerCase() === email.toLowerCase() && 
+      c.department === department
+    );
   },
 
-  // Get all complaints (optional - for testing)
-  getAllComplaints: async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/complaints`);
-      return await response.json();
-    } catch (error) {
-      console.error('Get all error:', error);
-      throw error;
-    }
+  // UPS Complaints
+  submitUPSComplaint: async (data: any) => {
+    const response = await fetch(`${API_BASE_URL}/complaints`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, department: 'UPS' }),
+    });
+    return response.json();
+  },
+
+  getUPSComplaintsByEmail: async (email: string) => {
+    const response = await fetch(`${API_BASE_URL}/complaints`);
+    const complaints = await response.json();
+    return complaints.filter((c: any) => 
+      c.email.toLowerCase() === email.toLowerCase()
+    );
+  },
+
+  // Generic method
+  getComplaintByTicket: async (ticketNumber: string, email: string) => {
+    // Search in both USTM and UPS complaints
+    const ustmResponse = await fetch(`${API_BASE_URL}/complaints-ustm`);
+    const ustmComplaints = await ustmResponse.json();
+    
+    const upsResponse = await fetch(`${API_BASE_URL}/complaints`);
+    const upsComplaints = await upsResponse.json();
+    
+    const allComplaints = [...ustmComplaints, ...upsComplaints];
+    
+    return allComplaints.find((c: any) => 
+      c.ticketNumber === ticketNumber && 
+      c.email.toLowerCase() === email.toLowerCase()
+    );
   },
 };

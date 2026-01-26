@@ -102,14 +102,20 @@ export default function HomeScreen() {
     
     setIsLoadingComplaints(true);
     try {
-      // Fetch from API
-      const response = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints');
-      const allComplaints = await response.json();
-      
-      // Filter by user email
-      const userComplaints = allComplaints.filter(
-        (c: any) => c.email.toLowerCase() === user.email.toLowerCase()
-      );
+    // Fetch both USTM and UPS complaints
+    const ustmResponse = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints-ustm');
+    const ustmComplaints = await ustmResponse.json();
+    
+    const upsResponse = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints');
+    const upsComplaints = await upsResponse.json();
+    
+    // Combine both
+    const allComplaints = [...ustmComplaints, ...upsComplaints];
+    
+    // Filter by user email
+    const userComplaints = allComplaints.filter(
+      (c: any) => c.email.toLowerCase() === user.email.toLowerCase()
+    );
       
       // Sort by date (newest first)
       userComplaints.sort((a: any, b: any) => 
