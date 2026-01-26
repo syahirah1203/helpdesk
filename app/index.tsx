@@ -1,15 +1,28 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/context/AuthContext';
 
 const PRIMARY = '#D36B34';
 const BACKGROUND = '#F8F9FA';
 const TEXT_COLOR = '#1F2937';
 
 export default function SplashScreen() {
+  const { user, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (user) {
+        router.replace('/home');
+      } else {
+        router.replace('/login');
+      }
+    }
+  }, [user, isLoading]);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <LinearGradient
@@ -19,30 +32,27 @@ export default function SplashScreen() {
         style={styles.gradientBackground}
       >
         <View style={styles.content}>
-          {/* Center card */}
           <View style={styles.card}>
-          <View style={styles.logoCircle}>
-            <Image
-              source={require('../assets/images/polimas.png.png')}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          </View>
-
+            <View style={styles.logoCircle}>
+              <Image
+                source={require('../assets/images/polimas.png.png')}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </View>
 
             <Text style={styles.welcomeText}>Selamat Datang ke</Text>
             <Text style={styles.titleText}>Helpdesk POLIMAS</Text>
-            <Text style={styles.subtitleText}>
-              Laman web ini adalah pusat setempat untuk membuat sebarang aduan/permohonan berkaitan dengan perkhidmatan ICT, kemudahan infra, elektrik dan mekanikal di POLIMAS.
-            </Text>
 
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => router.push('/home')}
-              activeOpacity={0.9}
-            >
-              <Text style={styles.primaryButtonText}>Masuk ke Laman Utama</Text>
-            </TouchableOpacity>
+            <ActivityIndicator
+              size="large"
+              color={PRIMARY}
+              style={{ marginTop: 16 }}
+            />
+
+            <Text style={styles.subtitleText}>
+              Menyemak status log masuk...
+            </Text>
           </View>
 
           <Text style={styles.footerText}>

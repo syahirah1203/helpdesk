@@ -418,18 +418,6 @@ export default function USTMHelpdeskScreen() {
               Laporkan isu ICT dan jejak status aduan anda
             </Text>
           </View>
-
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>03</Text>
-              <Text style={styles.statLabel}>Aduan Aktif</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>12</Text>
-              <Text style={styles.statLabel}>Selesai Bulan Ini</Text>
-            </View>
-          </View>
         </View>
 
         {/* Action Buttons */}

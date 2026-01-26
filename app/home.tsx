@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -10,20 +10,23 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/context/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /* ================= TYPES ================= */
 
-interface Notification {
+interface Complaint {
   id: string;
-  title: string;
-  message: string;
-  type: 'submission' | 'update';
-  date: string;
-  read: boolean;
-  complaintId?: string;
+  ticketNumber: string;
+  category: string;
+  subcategory?: string;
+  status: string;
+  dateSubmitted: string;
+  description: string;
 }
 
 interface HelpdeskOption {
@@ -80,252 +83,260 @@ const HELP_OPTIONS: HelpdeskOption[] = [
   },
 ];
 
-const SAMPLE_NOTIFICATIONS: Notification[] = [
-  {
-    id: '1',
-    title: 'Aduan Diterima',
-    message: 'Aduan anda #ADU2026001 telah diterima dan sedang diproses',
-    type: 'submission',
-    date: '2 jam yang lalu',
-    read: false,
-  },
-  {
-    id: '2',
-    title: 'Status Dikemaskini',
-    message: 'Aduan #ADU2026002 - Kerosakan Lampu telah selesai diperbaiki',
-    type: 'update',
-    date: '5 jam yang lalu',
-    read: false,
-    complaintId: 'ADU2026002',
-  },
-  {
-    id: '3',
-    title: 'Aduan Dalam Proses',
-    message: 'Aduan #ADU2025998 sedang dalam proses pembaikan',
-    type: 'update',
-    date: '1 hari yang lalu',
-    read: true,
-    complaintId: 'ADU2025998',
-  },
-  {
-    id: '4',
-    title: 'Aduan Diterima',
-    message: 'Aduan anda #ADU2025995 telah diterima',
-    type: 'submission',
-    date: '2 hari yang lalu',
-    read: true,
-  },
-];
-
 /* ================= SCREEN ================= */
 
 export default function HomeScreen() {
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState<Notification[]>(SAMPLE_NOTIFICATIONS);
+  const { user } = useAuth();
+  const [showHistory, setShowHistory] = useState(false);
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [isLoadingComplaints, setIsLoadingComplaints] = useState(false);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  useEffect(() => {
+    if (showHistory && user) {
+      loadUserComplaints();
+    }
+  }, [showHistory, user]);
+
+  const loadUserComplaints = async () => {
+    if (!user) return;
+    
+    setIsLoadingComplaints(true);
+    try {
+      // Fetch from API
+      const response = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints');
+      const allComplaints = await response.json();
+      
+      // Filter by user email
+      const userComplaints = allComplaints.filter(
+        (c: any) => c.email.toLowerCase() === user.email.toLowerCase()
+      );
+      
+      // Sort by date (newest first)
+      userComplaints.sort((a: any, b: any) => 
+        new Date(b.dateSubmitted).getTime() - new Date(a.dateSubmitted).getTime()
+      );
+      
+      setComplaints(userComplaints);
+    } catch (error) {
+      console.error('Error loading complaints:', error);
+    } finally {
+      setIsLoadingComplaints(false);
+    }
+  };
 
   const handleHelpdeskPress = (option: HelpdeskOption) => {
     router.push(option.route as any);
   };
 
-  const handleNotificationPress = () => {
-    setShowNotifications(true);
+  const handleHistoryPress = () => {
+    setShowHistory(true);
   };
 
   const handleProfilePress = () => {
     router.push('/profile');
   };
 
-  const markAsRead = (notificationId: string) => {
-    setNotifications(prev =>
-      prev.map(n =>
-        n.id === notificationId ? { ...n, read: true } : n
-      )
-    );
-  };
-
-  const markAllAsRead = () => {
-    setNotifications(prev =>
-      prev.map(n => ({ ...n, read: true }))
-    );
-  };
-
-  const handleNotificationItemPress = (notification: Notification) => {
-    markAsRead(notification.id);
-    setShowNotifications(false);
-    
-    // Navigate to complaint details if available
-    if (notification.complaintId) {
-      // router.push(`/complaint-details/${notification.complaintId}`);
-      console.log('Navigate to complaint:', notification.complaintId);
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'diterima':
+        return '#22C55E';
+      case 'dalam proses':
+        return '#F59E0B';
+      case 'selesai':
+        return '#3B82F6';
+      default:
+        return '#6B7280';
     }
   };
 
-  const getNotificationIcon = (type: 'submission' | 'update') => {
-    return type === 'submission' ? 'checkmark-circle' : 'information-circle';
+  const getStatusIcon = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'diterima':
+        return 'checkmark-circle';
+      case 'dalam proses':
+        return 'time';
+      case 'selesai':
+        return 'checkmark-done-circle';
+      default:
+        return 'information-circle';
+    }
   };
 
-  const getNotificationColor = (type: 'submission' | 'update') => {
-    return type === 'submission' ? '#22C55E' : '#3B82F6';
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('ms-MY', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   };
 
   return (
-  <SafeAreaView style={styles.safeArea}>
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
-        <View>
-          <Text style={styles.greetingText}>Selamat Kembali,</Text>
-          <Text style={styles.userNameText}>Pengguna POLIMAS</Text>
-        </View>
-
-        <View style={{ flexDirection: 'row' }}>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={handleNotificationPress}
-          >
-            <Ionicons
-              name="notifications-outline"
-              size={22}
-              color={TEXT_COLOR}
-            />
-            {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.profilePlaceholder}
-            onPress={handleProfilePress}
-          >
-            <Ionicons name="person-outline" size={22} color={TEXT_COLOR} />
-          </TouchableOpacity>
-        </View>
-      </LinearGradient>
-
-      {/* Content */}
-      <ScrollView
-        style={{ flex: 1, paddingHorizontal: 24 }}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Text style={styles.helpdeskTitle}>Pilih Helpdesk</Text>
+        <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
+          <View>
+            <Text style={styles.greetingText}>Selamat Kembali,</Text>
+            <Text style={styles.userNameText}>
+              {user?.name || 'Pengguna POLIMAS'}
+            </Text>
+          </View>
 
-        <View style={styles.helpdeskGrid}>
-          {HELP_OPTIONS.map((option) => (
+          <View style={{ flexDirection: 'row' }}>
             <TouchableOpacity
-              key={option.id}
-              style={styles.helpdeskCard}
-              activeOpacity={0.9}
-              onPress={() => handleHelpdeskPress(option)}
+              style={styles.iconButton}
+              onPress={handleHistoryPress}
             >
-              <View style={styles.helpdeskCardInner}>
-                <View style={styles.helpdeskIconBubble}>
-                  <Ionicons
-                    name={option.icon}
-                    size={24}
-                    color={PRIMARY}
-                  />
-                </View>
-
-                <Text style={styles.helpdeskCardTitle}>
-                  {option.title}
-                </Text>
-
-                <View style={styles.helpdeskArrowButton}>
-                  <Ionicons
-                    name="arrow-forward"
-                    size={18}
-                    color="#fff"
-                  />
-                </View>
-              </View>
+              <Ionicons
+                name="time-outline"
+                size={22}
+                color={TEXT_COLOR}
+              />
             </TouchableOpacity>
-          ))}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
 
-      {/* Notifications Modal */}
+            <TouchableOpacity
+              style={styles.profilePlaceholder}
+              onPress={handleProfilePress}
+            >
+              <Ionicons name="person-outline" size={22} color={TEXT_COLOR} />
+            </TouchableOpacity>
+          </View>
+        </LinearGradient>
+
+        {/* Content */}
+        <ScrollView
+          style={{ flex: 1, paddingHorizontal: 24 }}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 24 }}
+        >
+          <Text style={styles.helpdeskTitle}>Pilih Helpdesk</Text>
+
+          <View style={styles.helpdeskGrid}>
+            {HELP_OPTIONS.map((option) => (
+              <TouchableOpacity
+                key={option.id}
+                style={styles.helpdeskCard}
+                activeOpacity={0.9}
+                onPress={() => handleHelpdeskPress(option)}
+              >
+                <View style={styles.helpdeskCardInner}>
+                  <View style={styles.helpdeskIconBubble}>
+                    <Ionicons
+                      name={option.icon}
+                      size={24}
+                      color={PRIMARY}
+                    />
+                  </View>
+
+                  <Text style={styles.helpdeskCardTitle}>
+                    {option.title}
+                  </Text>
+
+                  <View style={styles.helpdeskArrowButton}>
+                    <Ionicons
+                      name="arrow-forward"
+                      size={18}
+                      color="#fff"
+                    />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {/* Complaint History Modal */}
       <Modal
-        visible={showNotifications}
+        visible={showHistory}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setShowNotifications(false)}
+        onRequestClose={() => setShowHistory(false)}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             {/* Modal Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Notifikasi</Text>
-              <View style={styles.modalHeaderRight}>
-                {unreadCount > 0 && (
-                  <TouchableOpacity onPress={markAllAsRead}>
-                    <Text style={styles.markAllReadText}>Tandai semua dibaca</Text>
-                  </TouchableOpacity>
-                )}
-                <TouchableOpacity
-                  onPress={() => setShowNotifications(false)}
-                  style={styles.closeButton}
-                >
-                  <Ionicons name="close" size={24} color={TEXT_COLOR} />
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.modalTitle}>Sejarah Aduan</Text>
+              <TouchableOpacity
+                onPress={() => setShowHistory(false)}
+                style={styles.closeButton}
+              >
+                <Ionicons name="close" size={24} color={TEXT_COLOR} />
+              </TouchableOpacity>
             </View>
 
-            {/* Notifications List */}
-            <ScrollView style={styles.notificationsList}>
-              {notifications.length === 0 ? (
+            {/* Complaints List */}
+            <ScrollView style={styles.complaintsList}>
+              {isLoadingComplaints ? (
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color={PRIMARY} />
+                  <Text style={styles.loadingText}>Memuatkan aduan...</Text>
+                </View>
+              ) : complaints.length === 0 ? (
                 <View style={styles.emptyState}>
-                  <Ionicons name="notifications-off-outline" size={48} color="#9CA3AF" />
-                  <Text style={styles.emptyStateText}>Tiada notifikasi</Text>
+                  <Ionicons name="document-text-outline" size={48} color="#9CA3AF" />
+                  <Text style={styles.emptyStateText}>Tiada Sejarah Aduan</Text>
+                  <Text style={styles.emptyStateSubtext}>
+                    Aduan yang anda hantar akan dipaparkan di sini
+                  </Text>
                 </View>
               ) : (
-                notifications.map((notification) => (
-                  <TouchableOpacity
-                    key={notification.id}
-                    style={[
-                      styles.notificationItem,
-                      !notification.read && styles.notificationItemUnread,
-                    ]}
-                    onPress={() => handleNotificationItemPress(notification)}
-                    activeOpacity={0.7}
-                  >
-                    <View style={[
-                      styles.notificationIconContainer,
-                      { backgroundColor: getNotificationColor(notification.type) + '20' }
-                    ]}>
-                      <Ionicons
-                        name={getNotificationIcon(notification.type)}
-                        size={24}
-                        color={getNotificationColor(notification.type)}
-                      />
+                complaints.map((complaint) => (
+                  <View key={complaint.id} style={styles.complaintItem}>
+                    <View style={styles.complaintHeader}>
+                      <View style={styles.complaintHeaderLeft}>
+                        <Text style={styles.complaintTicket}>
+                          #{complaint.ticketNumber}
+                        </Text>
+                        <View
+                          style={[
+                            styles.statusBadge,
+                            { backgroundColor: getStatusColor(complaint.status) + '20' },
+                          ]}
+                        >
+                          <Ionicons
+                            name={getStatusIcon(complaint.status)}
+                            size={14}
+                            color={getStatusColor(complaint.status)}
+                          />
+                          <Text
+                            style={[
+                              styles.statusText,
+                              { color: getStatusColor(complaint.status) },
+                            ]}
+                          >
+                            {complaint.status}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.complaintDate}>
+                        {formatDate(complaint.dateSubmitted)}
+                      </Text>
                     </View>
 
-                    <View style={styles.notificationContent}>
-                      <View style={styles.notificationHeader}>
-                        <Text style={styles.notificationTitle}>
-                          {notification.title}
+                    <View style={styles.complaintBody}>
+                      <View style={styles.complaintRow}>
+                        <Ionicons name="folder-outline" size={16} color={MUTED} />
+                        <Text style={styles.complaintCategory}>
+                          {complaint.category}
+                          {complaint.subcategory && complaint.subcategory !== '-' 
+                            ? ` - ${complaint.subcategory}` 
+                            : ''}
                         </Text>
-                        {!notification.read && (
-                          <View style={styles.unreadDot} />
-                        )}
                       </View>
-                      <Text style={styles.notificationMessage}>
-                        {notification.message}
-                      </Text>
-                      <Text style={styles.notificationDate}>
-                        {notification.date}
-                      </Text>
+
+                      <View style={styles.complaintRow}>
+                        <Ionicons name="document-text-outline" size={16} color={MUTED} />
+                        <Text style={styles.complaintDescription} numberOfLines={2}>
+                          {complaint.description}
+                        </Text>
+                      </View>
                     </View>
-                  </TouchableOpacity>
+                  </View>
                 ))
               )}
             </ScrollView>
@@ -337,6 +348,8 @@ export default function HomeScreen() {
 }
 
 /* ================= STYLES ================= */
+
+const MUTED = '#6B7280';
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: BACKGROUND },
@@ -361,25 +374,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FDE9DF',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-
-  notificationBadge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    backgroundColor: '#EF4444',
-    borderRadius: 10,
-    minWidth: 15,
-    height: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-
-  notificationBadgeText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '700',
   },
 
   profilePlaceholder: {
@@ -474,24 +468,24 @@ const styles = StyleSheet.create({
     color: TEXT_COLOR,
   },
 
-  modalHeaderRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  markAllReadText: {
-    fontSize: 13,
-    color: PRIMARY,
-    fontWeight: '600',
-    marginRight: 12,
-  },
-
   closeButton: {
     padding: 4,
   },
 
-  notificationsList: {
+  complaintsList: {
     maxHeight: 500,
+  },
+
+  loadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    color: MUTED,
   },
 
   emptyState: {
@@ -507,61 +501,82 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  notificationItem: {
-    flexDirection: 'row',
+  emptyStateSubtext: {
+    marginTop: 4,
+    fontSize: 13,
+    color: '#9CA3AF',
+    textAlign: 'center',
+  },
+
+  complaintItem: {
+    backgroundColor: '#fff',
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderRadius: 16,
     padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
   },
 
-  notificationItemUnread: {
-    backgroundColor: '#FFF7ED',
+  complaintHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
   },
 
-  notificationIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-
-  notificationContent: {
+  complaintHeaderLeft: {
     flex: 1,
   },
 
-  notificationHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
+  complaintTicket: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: TEXT_COLOR,
+    marginBottom: 6,
   },
 
-  notificationTitle: {
-    fontSize: 15,
-    fontWeight: '700',
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 4,
+  },
+
+  complaintDate: {
+    fontSize: 12,
+    color: MUTED,
+  },
+
+  complaintBody: {
+    gap: 8,
+  },
+
+  complaintRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+
+  complaintCategory: {
+    fontSize: 14,
+    fontWeight: '600',
     color: TEXT_COLOR,
     flex: 1,
   },
 
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: PRIMARY,
-    marginLeft: 8,
-  },
-
-  notificationMessage: {
-    fontSize: 14,
-    color: '#4B5563',
-    lineHeight: 20,
-    marginBottom: 4,
-  },
-
-  notificationDate: {
-    fontSize: 12,
-    color: '#9CA3AF',
+  complaintDescription: {
+    fontSize: 13,
+    color: MUTED,
+    flex: 1,
+    lineHeight: 18,
   },
 });

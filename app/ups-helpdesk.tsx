@@ -288,18 +288,6 @@ export default function UPSHelpdeskScreen() {
               Unit Pengurusan Sumber - Laporan Kerosakan dan Penyelenggaraan
             </Text>
           </View>
-
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>05</Text>
-              <Text style={styles.statLabel}>Aduan Aktif</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>18</Text>
-              <Text style={styles.statLabel}>Selesai Bulan Ini</Text>
-            </View>
-          </View>
         </View>
 
         {/* Action Buttons */}
