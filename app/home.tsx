@@ -21,12 +21,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface Complaint {
   id: string;
+  uniqueId?: string;
   ticketNumber: string;
   category: string;
   subcategory?: string;
   status: string;
   dateSubmitted: string;
   description: string;
+  department?: 'USTM' | 'UPS';
 }
 
 interface HelpdeskOption {
@@ -109,8 +111,21 @@ export default function HomeScreen() {
     const upsResponse = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints');
     const upsComplaints = await upsResponse.json();
     
+    // Add unique prefix to IDs to avoid conflicts
+    const ustmWithPrefix = ustmComplaints.map((c: any) => ({
+      ...c,
+      uniqueId: `ustm-${c.id}`, // Create unique ID
+      department: c.department || 'USTM',
+    }));
+    
+    const upsWithPrefix = upsComplaints.map((c: any) => ({
+      ...c,
+      uniqueId: `ups-${c.id}`, // Create unique ID
+      department: c.department || 'UPS',
+    }));
+    
     // Combine both
-    const allComplaints = [...ustmComplaints, ...upsComplaints];
+    const allComplaints = [...ustmWithPrefix, ...upsWithPrefix];
     
     // Filter by user email
     const userComplaints = allComplaints.filter(
@@ -292,12 +307,29 @@ export default function HomeScreen() {
                 </View>
               ) : (
                 complaints.map((complaint) => (
-                  <View key={complaint.id} style={styles.complaintItem}>
+                  <View 
+                    key={complaint.uniqueId} // Use the unique ID
+                    style={styles.complaintItem}
+                  >
                     <View style={styles.complaintHeader}>
                       <View style={styles.complaintHeaderLeft}>
-                        <Text style={styles.complaintTicket}>
-                          #{complaint.ticketNumber}
-                        </Text>
+                        <View style={styles.ticketRow}>
+                          <Text style={styles.complaintTicket}>
+                            #{complaint.ticketNumber}
+                          </Text>
+                          {/* Department Badge */}
+                          <View style={[
+                            styles.departmentBadge,
+                            { backgroundColor: complaint.department === 'USTM' ? '#FDE9DF' : '#DBEAFE' }
+                          ]}>
+                            <Text style={[
+                              styles.departmentText,
+                              { color: complaint.department === 'USTM' ? PRIMARY : '#2563EB' }
+                            ]}>
+                              {complaint.department}
+                            </Text>
+                          </View>
+                        </View>
                         <View
                           style={[
                             styles.statusBadge,
@@ -584,5 +616,23 @@ const styles = StyleSheet.create({
     color: MUTED,
     flex: 1,
     lineHeight: 18,
+  },
+
+  ticketRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  
+  departmentBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  
+  departmentText: {
+    fontSize: 10,
+    fontWeight: '700',
   },
 });
