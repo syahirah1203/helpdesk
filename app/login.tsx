@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { useAuth } from '@/context/AuthContext';
 
@@ -38,7 +38,11 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.container}>
       <LinearGradient colors={[PRIMARY, '#E88B5C']} style={styles.header}>
         <View style={styles.headerContent}>
-          <Ionicons name="shield-checkmark" size={64} color="#fff" />
+          <Image
+            source={require('../assets/images/polimas.png.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.headerTitle}>Sistem Helpdesk</Text>
           <Text style={styles.headerSubtitle}>POLIMAS</Text>
         </View>
@@ -134,6 +138,11 @@ const styles = StyleSheet.create({
   },
   headerContent: {
     alignItems: 'center',
+  },
+  logo: {
+    width: 120,
+    height: 120,
+    marginBottom: 8,
   },
   headerTitle: {
     color: '#fff',
