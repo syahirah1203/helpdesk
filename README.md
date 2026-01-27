@@ -4,19 +4,19 @@ A comprehensive React Native mobile application for POLIMAS Helpdesk system with
 
 ![POLIMAS Logo](assets/polimas.png.png)
 
-## 📱 Overview
+## Overview
 
-The Helpdesk POLIMAS app streamlines the complaint submission and tracking process for both students and staff at Politeknik Sultan Mizan Zainal Abidin (POLIMAS). The system supports multiple departments including USTM (ICT) and UPS (Facilities Management).
+The Helpdesk POLIMAS app streamlines the complaint submission and tracking process for both students and staff at Politeknik Sultan Abdul Halim Muadzam Shah (POLIMAS). The system supports multiple departments including USTM (ICT) and UPS (Facilities Management).
 
-## ✨ Key Features
+## Key Features
 
-### 🔐 Authentication System
+### Authentication System
 - User registration with email verification
 - Secure login system
 - Profile management with editable information
 - Session persistence with AsyncStorage
 
-### 📝 Complaint Management
+### Complaint Management
 - **USTM Helpdesk** - 18+ ICT-related complaint categories
   - Network Access (Capaian Rangkaian)
   - CIDOS Issues
@@ -36,27 +36,21 @@ The Helpdesk POLIMAS app streamlines the complaint submission and tracking proce
   - Mechanical Issues
   - Furniture Damage
 
-### 📊 Tracking & History
+### Tracking & History
 - View all submitted complaints in one place
 - Real-time status updates (Diterima, Dalam Proses, Selesai)
 - Department-specific complaint filtering
 - Unique ticket number generation
 - Detailed complaint information display
 
-### 📋 Additional Features
+### Additional Features
 - Survey system (Soal Selidik) for USTM, UIDM, and Library
 - NADOPOD forms
 - User manual access
 - Contact information
 - Complaint history with search functionality
 
-## 🖼️ Screenshots
-
-| Login | Home | Complaint Form | History |
-|-------|------|----------------|---------|
-| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Form](docs/screenshots/form.png) | ![History](docs/screenshots/history.png) |
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -94,7 +88,7 @@ npx expo start
    - Press `a` for Android emulator
    - Scan QR code with Expo Go app on your physical device
 
-## 📂 Project Structure
+## Project Structure
 ```
 helpdesk-polimas/
 ├── app/                          # Screen components (Expo Router)
@@ -118,13 +112,11 @@ helpdesk-polimas/
 │   └── AuthContext.tsx          # Authentication context
 ├── config/                      # Configuration files
 │   └── api.ts                   # API endpoints & methods
-├── components/                  # Reusable components (if any)
-├── constants/                   # App constants and theme
 ├── assets/                      # Images and static assets
 └── docs/                        # Documentation and screenshots
 ```
 
-## 🔧 Configuration
+## Configuration
 
 ### API Setup
 
@@ -189,7 +181,7 @@ Update the primary color in your form components:
 const PRIMARY = '#D36B34'; // Orange theme for POLIMAS branding
 ```
 
-## 👥 User Flow
+## User Flow
 
 ### 1. Authentication Flow
 ```
@@ -215,7 +207,7 @@ OR
 UPS Helpdesk → Semak Aduan → Enter Email → View UPS Complaints
 ```
 
-## 🎨 Design System
+## Design System
 
 ### Colors
 - **Primary Orange**: `#D36B34`
@@ -229,7 +221,7 @@ UPS Helpdesk → Semak Aduan → Enter Email → View UPS Complaints
 - **Dalam Proses** (In Progress): `#F59E0B` (Orange)
 - **Selesai** (Completed): `#3B82F6` (Blue)
 
-## 📱 Key Screens Explained
+## Key Screens Explained
 
 ### Authentication
 - **Login**: Email/password authentication
@@ -255,7 +247,7 @@ Each category has a dedicated form with:
 - Status indicators with icons
 - Tap to view full complaint details
 
-## 🔐 Authentication System
+## Authentication System
 
 The app uses AsyncStorage for local authentication:
 ```typescript
@@ -277,7 +269,7 @@ The app uses AsyncStorage for local authentication:
 }
 ```
 
-## 🧪 Testing
+## Testing
 
 ### Manual Testing Checklist
 
@@ -293,7 +285,7 @@ The app uses AsyncStorage for local authentication:
 - [ ] Profile information can be edited
 - [ ] User can logout successfully
 
-## 📦 Building for Production
+## Building for Production
 
 ### Android (APK)
 ```bash
@@ -324,7 +316,7 @@ See the [Publishing Guide](docs/PUBLISHING.md) for detailed instructions on:
 - Required assets and screenshots
 - App store optimization
 
-## 📊 Data Structure
+## Data Structure
 
 ### Complaint Object
 ```typescript
@@ -347,7 +339,7 @@ interface Complaint {
 }
 ```
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 - **Framework**: Expo SDK 52
 - **Language**: TypeScript
@@ -360,7 +352,7 @@ interface Complaint {
 - **HTTP Client**: Fetch API
 - **Backend**: MockAPI (for development)
 
-## 📝 Dependencies
+## Dependencies
 ```json
 {
   "expo": "~52.0.0",
@@ -373,7 +365,7 @@ interface Complaint {
 }
 ```
 
-## 🚧 Known Limitations
+## Known Limitations
 
 - File uploads are UI-only (not functional)
 - Email notifications not implemented
@@ -382,7 +374,7 @@ interface Complaint {
 - Password recovery not implemented
 - Real-time updates not available
 
-## 🔮 Future Enhancements
+## Future Enhancements
 
 ### Priority 1 (Production Ready)
 - [ ] Real backend API integration
@@ -409,20 +401,13 @@ interface Complaint {
 
 ## 📄 License
 
-This project is an internship project for Politeknik Sultan Mizan Zainal Abidin (POLIMAS). All rights reserved.
+This project is an internship project for Politeknik Sultan Abdul Halim Muadzam Shah (POLIMAS). All rights reserved.
 
 ## 👨‍💻 Development Team
 
-- **Intern Developer**: [Your Name]
-- **Supervisor**: [Supervisor Name]
+- **Intern Developer**: Nur Syahirah Irdina
+- **Supervisor**: En. Firdaus
 - **Organization**: POLIMAS USTM Department
-
-## 📞 Support & Contact
-
-For questions, issues, or contributions:
-- **Email**: helpdesk@polimas.edu.my
-- **USTM Department**: [Contact Number]
-- **GitHub Issues**: [Repository URL]/issues
 
 ## 🙏 Acknowledgments
 

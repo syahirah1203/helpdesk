@@ -1,4 +1,4 @@
-# 🚀 Deployment Guide - Helpdesk POLIMAS
+# Deployment Guide - Helpdesk POLIMAS
 
 Complete deployment guide for production backend setup and mobile app deployment.
 
