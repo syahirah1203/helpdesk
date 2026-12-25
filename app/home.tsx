@@ -91,6 +91,7 @@ export default function HomeScreen() {
   const [showHistory, setShowHistory] = useState(false);
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [isLoadingComplaints, setIsLoadingComplaints] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (showHistory && user) {
@@ -102,12 +103,17 @@ export default function HomeScreen() {
     if (!user) return;
     
     setIsLoadingComplaints(true);
+    setLoadError(false);
     try {
     // Fetch both USTM and UPS complaints
     const ustmResponse = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints-ustm');
-    const ustmComplaints = await ustmResponse.json();
-    
     const upsResponse = await fetch('https://6970497f78fec16a63fd4971.mockapi.io/complaints');
+
+    if (!ustmResponse.ok || !upsResponse.ok) {
+      throw new Error('Failed to load complaints');
+    }
+
+    const ustmComplaints = await ustmResponse.json();
     const upsComplaints = await upsResponse.json();
     
     // Add unique prefix to IDs to avoid conflicts
@@ -139,6 +145,7 @@ export default function HomeScreen() {
       setComplaints(userComplaints);
     } catch (error) {
       console.error('Error loading complaints:', error);
+      setLoadError(true);
     } finally {
       setIsLoadingComplaints(false);
     }
@@ -295,6 +302,14 @@ export default function HomeScreen() {
                 <View style={styles.loadingContainer}>
                   <ActivityIndicator size="large" color={PRIMARY} />
                   <Text style={styles.loadingText}>Memuatkan aduan...</Text>
+                </View>
+              ) : loadError ? (
+                <View style={styles.emptyState}>
+                  <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
+                  <Text style={styles.emptyStateText}>Gagal Memuatkan Aduan</Text>
+                  <Text style={styles.emptyStateSubtext}>
+                    Sila semak sambungan internet anda dan cuba lagi
+                  </Text>
                 </View>
               ) : complaints.length === 0 ? (
                 <View style={styles.emptyState}>
