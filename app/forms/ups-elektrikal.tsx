@@ -40,6 +40,7 @@ export default function UPSElektrikalForm() {
     noTelefon: params.noTelefon as string,
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     unit: '',
     lokasiKerosakan: '',
@@ -80,9 +81,11 @@ export default function UPSElektrikalForm() {
     lastUpdate: new Date().toISOString(),
   };
   
+  setIsSubmitting(true);
   try {
     // Submit to MockAPI
     await api.submitUPSComplaint(completeData);
+    setIsSubmitting(false);
     
     // Show success
     Alert.alert(
@@ -131,6 +134,7 @@ export default function UPSElektrikalForm() {
       ]
     );
   } catch (error) {
+    setIsSubmitting(false);
     console.error('Submit error:', error);
     Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
   }
@@ -275,8 +279,14 @@ export default function UPSElektrikalForm() {
           />
 
           {/* Submit */}
-          <TouchableOpacity style={styles.primaryButton} onPress={handleSubmit}>
-            <Text style={styles.primaryButtonText}>Hantar Aduan</Text>
+          <TouchableOpacity
+            style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]}
+            onPress={handleSubmit}
+            disabled={isSubmitting}
+          >
+            <Text style={styles.primaryButtonText}>
+              {isSubmitting ? 'Menghantar...' : 'Hantar Aduan'}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -340,5 +350,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 24,
   },
+  primaryButtonDisabled: { backgroundColor: '#9CA3AF' },
   primaryButtonText: { color: '#fff', fontWeight: '600' },
 });

@@ -39,6 +39,7 @@ export default function PermohonanUsernameForm() {
     noTelefon: params.noTelefon as string,
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     nomorKadPengenalan: '',
     jawatan: '',
@@ -87,9 +88,11 @@ export default function PermohonanUsernameForm() {
       lastUpdate: new Date().toISOString(),
     };
 
+    setIsSubmitting(true);
     try {
       // Submit to API
       await api.submitComplaint(completeData);
+      setIsSubmitting(false);
       
       // Show success
       Alert.alert(
@@ -130,6 +133,7 @@ export default function PermohonanUsernameForm() {
           ]
         );
       } catch (error) {
+        setIsSubmitting(false);
         console.error('Submit error:', error);
         Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
       }
@@ -331,10 +335,13 @@ export default function PermohonanUsernameForm() {
           />
 
           <TouchableOpacity
-            style={styles.primaryButton}
+            style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]}
             onPress={handleSubmit}
+            disabled={isSubmitting}
           >
-            <Text style={styles.primaryButtonText}>Hantar Permohonan</Text>
+            <Text style={styles.primaryButtonText}>
+              {isSubmitting ? 'Menghantar...' : 'Hantar Permohonan'}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -363,5 +370,6 @@ const styles = StyleSheet.create({
   infoBox: { backgroundColor: '#EFF6FF', borderRadius: 12, padding: 16, marginBottom: 16 },
   infoText: { fontSize: 13, color: '#1E40AF', lineHeight: 20 },
   primaryButton: { backgroundColor: PRIMARY, borderRadius: 20, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  primaryButtonDisabled: { backgroundColor: '#9CA3AF' },
   primaryButtonText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 });
