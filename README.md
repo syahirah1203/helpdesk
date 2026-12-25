@@ -368,7 +368,7 @@ interface Complaint {
 ## Known Limitations
 
 - File uploads are UI-only (not functional)
-- Email notifications not implemented
+- Email notifications are not sent yet, because the app does not have a backend to send them
 - Push notifications not available
 - Offline mode not supported
 - Password recovery not implemented
