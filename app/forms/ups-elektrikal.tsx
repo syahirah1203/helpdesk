@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { api } from '@/config/api';
+import { Alert } from '@/components/AppAlert';
 
 const PRIMARY = '#2563EB';
 const TEXT_COLOR = '#1F2937';

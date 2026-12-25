@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Checkbox, Text, TextInput } from 'react-native-paper';
 import { api } from '@/config/api';
 import { maskKadPengenalan } from '@/utils/mask';
+import { Alert } from '@/components/AppAlert';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';
