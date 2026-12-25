@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/context/AuthContext';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';
@@ -32,11 +33,12 @@ const JENIS_ADUAN = [
 ];
 
 export default function USTMHelpdeskScreen() {
+  const { user } = useAuth();
   const [currentPage, setCurrentPage] = useState('main');
   const [formData, setFormData] = useState({
-    nama: '',
-    emel: '',
-    noTelefon: '',
+    nama: user?.name || '',
+    emel: user?.email || '',
+    noTelefon: user?.phone || '',
     jenisAduan: '',
   });
 
