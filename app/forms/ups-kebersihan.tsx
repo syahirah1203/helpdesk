@@ -61,7 +61,7 @@ export default function UPSKebersihanForm() {
     
     try {
       // Submit to API
-      await api.submitComplaint(completeData);
+      await api.submitUPSComplaint(completeData);
       
       // Show success
       Alert.alert(

@@ -72,7 +72,7 @@ export default function UPSKenderaanForm() {
 
     try {
       // Submit to API
-      await api.submitComplaint(completeData);
+      await api.submitUPSComplaint(completeData);
       
       // Show success
       Alert.alert(
