@@ -65,9 +65,7 @@ export default function UPSMekanikalForm() {
 
     try {
       // Submit to API
-      console.log('Sending to API:', completeData);
-      const result = await api.submitComplaint(completeData);
-      console.log('API Response:', result);
+      await api.submitComplaint(completeData);
       
       // Show success
       Alert.alert(

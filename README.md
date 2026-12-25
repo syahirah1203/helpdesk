@@ -406,7 +406,6 @@ This project is an internship project for Politeknik Sultan Abdul Halim Muadzam 
 ## 👨‍💻 Development Team
 
 - **Intern Developer**: Nur Syahirah Irdina
-- **Supervisor**: En. Firdaus
 - **Organization**: POLIMAS USTM Department
 
 ## 🙏 Acknowledgments

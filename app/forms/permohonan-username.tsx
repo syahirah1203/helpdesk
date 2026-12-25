@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { api } from '@/config/api';
+import { maskKadPengenalan } from '@/utils/mask';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';
@@ -58,7 +59,7 @@ export default function PermohonanUsernameForm() {
     // Generate ticket number (timestamp-based)
     const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
     const descriptionLines = [
-      `No Kad Pengenalan: ${formData.nomorKadPengenalan}`,
+      `No Kad Pengenalan: ${maskKadPengenalan(formData.nomorKadPengenalan)}`,
       `Jawatan: ${formData.jawatan}`,
       `Nama Jawatan: ${formData.namaJawatan}`,
       `Gred Jawatan: ${formData.gredJawatan}`,
@@ -87,9 +88,7 @@ export default function PermohonanUsernameForm() {
 
     try {
       // Submit to API
-      console.log('Sending to API:', completeData);
-      const result = await api.submitComplaint(completeData);
-      console.log('API Response:', result);
+      await api.submitComplaint(completeData);
       
       // Show success
       Alert.alert(

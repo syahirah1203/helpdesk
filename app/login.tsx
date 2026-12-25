@@ -49,6 +49,13 @@ export default function LoginScreen() {
       </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.demoCard}>
+          <Ionicons name="warning-outline" size={24} color={PRIMARY} />
+          <Text style={styles.demoText}>
+            Demo sahaja. Jangan masukkan maklumat sebenar.
+          </Text>
+        </View>
+
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Log Masuk</Text>
           <Text style={styles.cardSubtitle}>
@@ -244,6 +251,23 @@ const styles = StyleSheet.create({
     borderColor: '#FCD34D',
   },
   infoText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#92400E',
+    marginLeft: 12,
+    lineHeight: 20,
+  },
+  demoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFBEB',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+  },
+  demoText: {
     flex: 1,
     fontSize: 13,
     color: '#92400E',
