@@ -29,6 +29,7 @@ export default function HilangPeralatanForm() {
     noTelefon: params.noTelefon as string,
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     unit: '',
     lokasiKerosakan: '',
@@ -72,9 +73,11 @@ export default function HilangPeralatanForm() {
       lastUpdate: new Date().toISOString(),
     };
 
+    setIsSubmitting(true);
     try {
       // Submit to API
       await api.submitComplaint(completeData);
+      setIsSubmitting(false);
       
       // Show success
       Alert.alert(
@@ -114,6 +117,7 @@ export default function HilangPeralatanForm() {
           ]
         );
       } catch (error) {
+        setIsSubmitting(false);
         console.error('Submit error:', error);
         Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
       }
@@ -305,10 +309,13 @@ export default function HilangPeralatanForm() {
           />
 
           <TouchableOpacity
-            style={styles.primaryButton}
+            style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]}
             onPress={handleSubmit}
+            disabled={isSubmitting}
           >
-            <Text style={styles.primaryButtonText}>Hantar Aduan</Text>
+            <Text style={styles.primaryButtonText}>
+              {isSubmitting ? 'Menghantar...' : 'Hantar Aduan'}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -338,5 +345,6 @@ const styles = StyleSheet.create({
   fileButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: PRIMARY, borderStyle: 'dashed', padding: 12, borderRadius: 12, marginTop: 16, marginBottom: 16 },
   fileButtonText: { color: PRIMARY, marginLeft: 8 },
   primaryButton: { backgroundColor: PRIMARY, borderRadius: 20, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  primaryButtonDisabled: { backgroundColor: '#9CA3AF' },
   primaryButtonText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 });

@@ -27,6 +27,7 @@ export default function PinjamanPeralatanForm() {
     noTelefon: params.noTelefon as string,
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     unit: '',
     lokasiKerosakan: '',
@@ -76,9 +77,11 @@ export default function PinjamanPeralatanForm() {
       lastUpdate: new Date().toISOString(),
     };
 
+    setIsSubmitting(true);
     try {
       // Submit to API
       await api.submitComplaint(completeData);
+      setIsSubmitting(false);
       
       // Show success
       Alert.alert(
@@ -121,6 +124,7 @@ export default function PinjamanPeralatanForm() {
           ]
         );
       } catch (error) {
+        setIsSubmitting(false);
         console.error('Submit error:', error);
         Alert.alert('Ralat', 'Gagal menghantar aduan. Sila cuba lagi.');
       }
@@ -337,11 +341,13 @@ export default function PinjamanPeralatanForm() {
           </View>
 
           <TouchableOpacity
-            style={[styles.primaryButton, !formData.persetujuan && styles.primaryButtonDisabled]}
+            style={[styles.primaryButton, (!formData.persetujuan || isSubmitting) && styles.primaryButtonDisabled]}
             onPress={handleSubmit}
-            disabled={!formData.persetujuan}
+            disabled={!formData.persetujuan || isSubmitting}
           >
-            <Text style={styles.primaryButtonText}>Hantar Permohonan</Text>
+            <Text style={styles.primaryButtonText}>
+              {isSubmitting ? 'Menghantar...' : 'Hantar Permohonan'}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
