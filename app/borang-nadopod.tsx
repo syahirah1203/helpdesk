@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
-    Alert,
     Linking,
     SafeAreaView,
     ScrollView,
@@ -12,6 +11,7 @@ import {
     View,
 } from 'react-native';
 import { Text } from 'react-native-paper';
+import { Alert } from '@/components/AppAlert';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';

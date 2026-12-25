@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, BackHandler } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, BackHandler } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/config/api';
+import { Alert } from '@/components/AppAlert';
 
 const PRIMARY = '#2563EB';
 const MUTED = '#6B7280';
