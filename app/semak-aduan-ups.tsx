@@ -243,6 +243,9 @@ const handleSearch = async () => {
               Anda akan menerima notifikasi e-mel untuk setiap kemaskini
             </Text>
           </View>
+          <Text style={styles.helperText}>
+            Nota: E-mel belum tersedia dalam versi demo ini kerana sistem belum mempunyai backend.
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -47,7 +47,7 @@ const STEPS = [
     number: '5',
     title: 'Notifikasi E-mel',
     description:
-      'E-mel notifikasi akan dihantar. Jangan balas emel tersebut.',
+      'E-mel notifikasi akan dihantar. Jangan balas emel tersebut.\n\nNota: Fungsi ini belum tersedia dalam versi demo ini kerana sistem belum mempunyai backend.',
     icon: 'mail-outline',
     color: '#EC4899',
   },
