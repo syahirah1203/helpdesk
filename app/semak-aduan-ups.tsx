@@ -147,7 +147,13 @@ const handleSearch = async () => {
               style={styles.input}
               outlineColor="#E5E7EB"
               activeOutlineColor={PRIMARY}
+              editable={!user} // Disable if user is logged in
             />
+            {user && (
+              <Text style={styles.helperText}>
+                Menunjukkan aduan untuk akaun anda
+              </Text>
+            )}
           </View>
 
           {/* Action Button */}
