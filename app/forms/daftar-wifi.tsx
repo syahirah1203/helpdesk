@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import {Alert, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Checkbox, Text, TextInput } from 'react-native-paper';
 import { api } from '@/config/api';
+import { maskKadPengenalan } from '@/utils/mask';
 
 const PRIMARY = '#D36B34';
 const TEXT_COLOR = '#1F2937';
@@ -49,7 +50,7 @@ export default function DaftarWifiForm() {
     const ticketNumber = Math.floor(10000 + Math.random() * 90000).toString();
     const descriptionLines = [
       `No. Matrik: ${formData.nomorMatrik}`,
-      `No. Kad Pengenalan: ${formData.nomorIC}`,
+      `No. Kad Pengenalan: ${maskKadPengenalan(formData.nomorIC)}`,
       `Program: ${formData.program}`,
       `Intake: ${formData.intake}`,
       'Masalah Wifi: ' + (formData.masalahWifi === 'lainLain' ? `Lain-lain - ${formData.lainLainKeterangan}` : formData.masalahWifi),
@@ -75,9 +76,7 @@ export default function DaftarWifiForm() {
 
     try {
       // Submit to API
-      console.log('Sending to API:', completeData);
-      const result = await api.submitComplaint(completeData);
-      console.log('API Response:', result);
+      await api.submitComplaint(completeData);
       
       // Show success
       Alert.alert(
