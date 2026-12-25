@@ -71,6 +71,13 @@ export default function RegisterScreen() {
       </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.demoCard}>
+          <Ionicons name="warning-outline" size={24} color={PRIMARY} />
+          <Text style={styles.demoText}>
+            Demo sahaja. Jangan masukkan maklumat sebenar.
+          </Text>
+        </View>
+
         <View style={styles.card}>
           <View style={styles.iconContainer}>
             <Ionicons name="person-add" size={48} color={PRIMARY} />
@@ -287,5 +294,22 @@ const styles = StyleSheet.create({
   loginLinkBold: {
     color: PRIMARY,
     fontWeight: '600',
+  },
+  demoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFBEB',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+  },
+  demoText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#92400E',
+    marginLeft: 12,
+    lineHeight: 20,
   },
 });
